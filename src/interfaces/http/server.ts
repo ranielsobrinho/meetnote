@@ -1,0 +1,51 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import websocket from "@fastify/websocket";
+import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { MeetnoteDaemon } from "../../usecases/daemon/MeetnoteDaemon.js";
+import { MeetingRepositoryPort } from "../../domain/ports/MeetingRepositoryPort.js";
+import { registerHttpRoutes } from "./routes.js";
+import { registerWebSocket } from "./ws.js";
+
+export interface HttpServerOptions {
+  model: string;
+  logger?: boolean;
+  serveStatic?: boolean;
+}
+
+/** TCP server bound to 127.0.0.1 for the UI (ADR-1). */
+export async function buildHttpServer(
+  daemon: MeetnoteDaemon,
+  repository: MeetingRepositoryPort,
+  opts: HttpServerOptions,
+): Promise<FastifyInstance> {
+  const app = Fastify({ logger: opts.logger ?? true, bodyLimit: 1024 * 1024 });
+  registerHttpRoutes(app, {
+    daemon,
+    repository,
+    summarizerOpts: { model: opts.model },
+  });
+  await registerWebSocket(app, daemon);
+
+  if (opts.serveStatic ?? true) {
+    const uiDist = join(
+      dirname(fileURLToPath(import.meta.url)),
+      "../../../ui/dist",
+    );
+    if (existsSync(uiDist)) {
+      const { default: fastifyStatic } = await import("@fastify/static");
+      await app.register(fastifyStatic, { root: uiDist, prefix: "/" });
+      app.setNotFoundHandler((req, reply) => {
+        if (req.url.startsWith("/api") || req.url === "/ws") {
+          reply
+            .code(404)
+            .send({ error: { message: "not found", code: "NOT_FOUND" } });
+          return;
+        }
+        reply.sendFile("index.html"); // SPA fallback
+      });
+    }
+  }
+  return app;
+}
