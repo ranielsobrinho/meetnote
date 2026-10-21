@@ -1,0 +1,105 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { MeetnoteDaemon } from "../../../src/usecases/daemon/MeetnoteDaemon.js";
+import { FakeCapture } from "../../support/fake-capture.js";
+import { FakeMeetingRepository } from "../../support/fake-repository.js";
+import { FakeTranscriber } from "../../support/fake-transcriber.js";
+import { sinePcm } from "../../support/synth-pcm.js";
+import { ApplicationError } from "../../../src/domain/errors/ApplicationError.js";
+
+function makeDaemon() {
+  const dataDir = mkdtempSync(join(tmpdir(), "meetnote-daemon-"));
+  const capture = new FakeCapture();
+  const repository = new FakeMeetingRepository();
+  const transcriber = new FakeTranscriber();
+  const daemon = new MeetnoteDaemon({
+    dataDir,
+    capture,
+    repository,
+    transcriber,
+    chunkerOptions: {
+      minChunkMs: 500,
+      maxChunkMs: 800,
+      overlapMs: 0,
+      silenceRunMs: 10_000,
+    },
+    autoSummarize: false,
+  });
+  return { daemon, capture, repository, transcriber };
+}
+
+describe("MeetnoteDaemon", () => {
+  it("starts, records, stops and completes a meeting", async () => {
+    const { daemon, capture, repository } = makeDaemon();
+    expect((await daemon.getStatus()).state).toBe("idle");
+
+    const meeting = await daemon.start("Standup");
+    expect(meeting.status).toBe("recording");
+    expect(capture.started).toBe(true);
+    expect((await daemon.getStatus()).state).toBe("recording");
+    expect((await daemon.getStatus()).meeting?.id).toBe(meeting.id);
+
+    // feed some audio
+    const pcm = sinePcm({ seconds: 1 });
+    capture.emitFrame({
+      source: "mic",
+      pcm: pcm.subarray(0, 3200),
+      seq: 0,
+      startMs: 0,
+    });
+    capture.emitFrame({
+      source: "mic",
+      pcm: pcm.subarray(3200),
+      seq: 1,
+      startMs: 100,
+    });
+
+    const stopped = await daemon.stop();
+    expect(capture.started).toBe(false);
+    expect(stopped.status).toBe("completed");
+    expect((await daemon.getStatus()).state).toBe("idle");
+    const stored = await repository.getMeeting(meeting.id);
+    expect(stored!.status).toBe("completed");
+    expect(stored!.endedAt).not.toBeNull();
+  });
+
+  it("rejects start while already recording", async () => {
+    const { daemon } = makeDaemon();
+    await daemon.start();
+    await expect(daemon.start()).rejects.toThrow(ApplicationError);
+    expect((await daemon.start().catch((e) => e)).code).toBe("CONFLICT");
+  });
+
+  it("toggle starts when idle and stops when recording", async () => {
+    const { daemon } = makeDaemon();
+    const first = await daemon.toggle();
+    expect(first.action).toBe("started");
+    const second = await daemon.toggle();
+    expect(second.action).toBe("stopped");
+    expect(second.meeting.status).toBe("completed");
+  });
+
+  it("rejects stop when idle", async () => {
+    const { daemon } = makeDaemon();
+    await expect(daemon.stop()).rejects.toThrow(/idle/);
+  });
+
+  it("emits status events on transitions", async () => {
+    const { daemon } = makeDaemon();
+    const states: string[] = [];
+    daemon.events.on("status", (s) => states.push(s.state));
+    await daemon.start();
+    await daemon.stop();
+    expect(states).toEqual(["recording", "processing", "idle"]);
+  });
+
+  it("shutdown stops an active recording safely", async () => {
+    const { daemon, capture } = makeDaemon();
+    await daemon.start();
+    await daemon.shutdown();
+    expect(capture.started).toBe(false);
+    expect((await daemon.getStatus()).state).toBe("idle");
+  });
+});
