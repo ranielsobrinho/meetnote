@@ -3,7 +3,7 @@ import { OverlapDeduper } from "../../../src/domain/services/OverlapDeduper.js";
 
 describe("OverlapDeduper", () => {
   it("removes a duplicated overlap prefix from the next chunk text", () => {
-    const d = new OverlapDeduper();
+    const d = new OverlapDeduper({ minWords: 2 });
     expect(d.push("we should ship the beta on friday")).toBe(
       "we should ship the beta on friday",
     );
@@ -19,7 +19,7 @@ describe("OverlapDeduper", () => {
   });
 
   it("is case-insensitive when matching but preserves the new text", () => {
-    const d = new OverlapDeduper();
+    const d = new OverlapDeduper({ minWords: 1 });
     d.push("Deploy the service tomorrow");
     expect(d.push("tomorrow morning please")).toBe("morning please");
   });
@@ -36,5 +36,12 @@ describe("OverlapDeduper", () => {
     d.push("alpha beta gamma delta");
     d.reset();
     expect(d.push("delta epsilon")).toBe("delta epsilon");
+  });
+
+  it("ADR-7 default minWords=3 does not trim 1-word overlaps", () => {
+    const d = new OverlapDeduper();
+    d.push("we should ship it");
+    // 1-word overlap "it" should NOT be trimmed with default minWords=3
+    expect(d.push("It was delayed anyway")).toBe("It was delayed anyway");
   });
 });

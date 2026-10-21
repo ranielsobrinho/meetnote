@@ -1,5 +1,5 @@
 export interface DeduperOptions {
-  minWords?: number; // default 3
+  minWords?: number; // default 3 (ADR-7)
 }
 
 /**
@@ -12,7 +12,7 @@ export class OverlapDeduper {
   private readonly minWords: number;
 
   constructor(opts: DeduperOptions = {}) {
-    this.minWords = opts.minWords ?? 1;
+    this.minWords = opts.minWords ?? 3;
   }
 
   push(text: string): string {

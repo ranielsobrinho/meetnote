@@ -110,7 +110,9 @@ describe("TranscriptionPipeline", () => {
     transcriber.delayMs = 30;
     const events = new EventEmitter();
     let degraded = false;
+    let recovered = false;
     events.on("degraded", () => (degraded = true));
+    events.on("recovered", () => (recovered = true));
 
     const pipeline = new TranscriptionPipeline({
       meetingId: "m3",
@@ -131,5 +133,7 @@ describe("TranscriptionPipeline", () => {
     await pipeline.drain();
     expect(pipeline.stats.dropped).toBeGreaterThan(0);
     expect(degraded).toBe(true);
+    // after drain, queue empties → recovered should fire
+    expect(recovered).toBe(true);
   });
 });

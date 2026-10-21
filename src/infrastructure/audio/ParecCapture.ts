@@ -35,6 +35,7 @@ interface StreamState {
   restartTimer: NodeJS.Timeout | null;
   stopping: boolean;
   pending: Buffer;
+  restartAttempt: number;
 }
 
 const BYTES_PER_MS = 32; // 16 000 samples/s × 2 bytes ÷ 1000 (ADR-3)
@@ -87,6 +88,7 @@ export class ParecCapture implements AudioCapturePort {
       restartTimer: null,
       stopping: false,
       pending: Buffer.alloc(0),
+      restartAttempt: 0,
     };
   }
 
@@ -105,6 +107,7 @@ export class ParecCapture implements AudioCapturePort {
       stdio: ["ignore", "pipe", "pipe"],
     });
     state.child = child;
+    state.restartAttempt = 0; // reset on successful launch
     this.opts.logger?.debug({ source: state.source, device }, "parec started");
 
     child.stdout.on("data", (chunk: Buffer) => this.consume(state, chunk));
@@ -141,8 +144,9 @@ export class ParecCapture implements AudioCapturePort {
 
   private scheduleRestart(state: StreamState): void {
     if (state.stopping || state.restartTimer) return;
-    const attempt = Math.min(state.seq, this.backoff.length - 1);
+    const attempt = Math.min(state.restartAttempt, this.backoff.length - 1);
     const delay = this.backoff[attempt] ?? 10_000;
+    state.restartAttempt++;
     state.restartTimer = setTimeout(() => {
       state.restartTimer = null;
       void this.launch(state).catch((err) =>

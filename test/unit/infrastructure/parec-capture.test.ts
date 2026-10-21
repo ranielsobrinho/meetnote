@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ParecCapture } from "../../../src/infrastructure/audio/ParecCapture.js";
 import { AudioFrame } from "../../../src/domain/ports/AudioCapturePort.js";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,10 @@ describe("ParecCapture", () => {
     const frames: AudioFrame[] = [];
     capture.onFrame((f) => frames.push(f));
     await capture.start();
-    await new Promise((r) => setTimeout(r, 300));
+    await vi.waitFor(() => {
+      const mic = frames.filter((f) => f.source === "mic");
+      expect(mic.length).toBeGreaterThanOrEqual(2);
+    });
     await capture.stop();
 
     const mic = frames.filter((f) => f.source === "mic");
@@ -47,7 +50,9 @@ describe("ParecCapture", () => {
       const frames: AudioFrame[] = [];
       capture.onFrame((f) => frames.push(f));
       await capture.start();
-      await new Promise((r) => setTimeout(r, 400));
+      await vi.waitFor(() => expect(frames.length).toBeGreaterThan(2), {
+        timeout: 2000,
+      });
       await capture.stop();
       // with fail=1 the child exits after each burst; supervisor must have respawned
       expect(frames.length).toBeGreaterThan(2);

@@ -119,7 +119,7 @@ export class PcmChunker {
       overlapBytes > 0 ? [pcm.subarray(pcm.length - overlapBytes)] : [];
     this.windowStartMs = endMs - this.overlapMs;
     this.windowMs = this.overlapMs;
-    this.silentRunMs = this.silentRunMs; // silence at the boundary may continue into overlap
+    this.silentRunMs = 0; // conservative reset after cut
     return chunk;
   }
 

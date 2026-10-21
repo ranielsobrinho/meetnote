@@ -53,6 +53,9 @@ describe("WhisperServerProcess", () => {
         let body = Buffer.alloc(0);
         req.on("data", (c) => (body = Buffer.concat([body, c])));
         req.on("end", () => {
+          const ct = req.headers["content-type"] ?? "";
+          expect(ct).toMatch(/^multipart\/form-data/);
+          expect(ct).toMatch(/boundary=/);
           expect(body.toString("latin1")).toContain("response_format"); // multipart
           res.writeHead(200, { "content-type": "application/json" });
           res.end(

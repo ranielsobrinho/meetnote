@@ -117,6 +117,11 @@ export class TranscriptionPipeline {
       this.processedCount++;
       this.deps.events.emit("segment", segment);
     }
+    // Clear degraded flag when queue drains to half capacity or below
+    if (this.degradedEmitted && this.queue.length <= this.maxQueue / 2) {
+      this.degradedEmitted = false;
+      this.deps.events.emit("recovered", { meetingId: this.deps.meetingId });
+    }
   }
 
   /** Stop accepting frames, flush chunkers and wait for the queue to empty. */
