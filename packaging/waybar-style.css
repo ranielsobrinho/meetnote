@@ -1,0 +1,14 @@
+/* ~/.config/waybar/style.css — append: */
+#custom-meetnote.recording {
+  color: #f38ba8; /* or read your theme's red from colors.toml */
+  font-weight: bold;
+}
+#custom-meetnote.degraded {
+  text-decoration: underline;
+}
+#custom-meetnote.processing {
+  color: #f9e2af;
+}
+#custom-meetnote.idle {
+  color: #6c7086;
+}

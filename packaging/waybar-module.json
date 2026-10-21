@@ -1,0 +1,10 @@
+// ~/.config/waybar/config.jsonc — add to "modules-right" (or left):
+"custom/meetnote": {
+  "exec": "meetnote status --json",
+  "return-type": "json",
+  "interval": 5,
+  "format": "{text}",
+  "tooltip": true,
+  "on-click": "meetnote toggle",
+  "on-click-right": "meetnote list"
+}
