@@ -139,4 +139,28 @@ describe("HTTP API for the UI", () => {
     expect(res.body).toContain("# Sync");
     expect(res.body).toContain("ship it friday");
   });
+
+  it("POST /api/toggle starts then stops a meeting", async () => {
+    const { app } = await makeHttp();
+    const start = await app.inject({
+      method: "POST",
+      url: "/api/toggle",
+      payload: {},
+    });
+    expect(start.statusCode).toBe(200);
+    const startBody = JSON.parse(start.body);
+    expect(startBody.action).toBe("started");
+    const meetingId = startBody.id;
+
+    const stop = await app.inject({
+      method: "POST",
+      url: "/api/toggle",
+      payload: {},
+    });
+    expect(stop.statusCode).toBe(200);
+    const stopBody = JSON.parse(stop.body);
+    expect(stopBody.action).toBe("stopped");
+    expect(stopBody.id).toBe(meetingId);
+    expect(stopBody.status).toBe("completed");
+  });
 });

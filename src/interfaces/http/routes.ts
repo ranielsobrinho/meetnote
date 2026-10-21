@@ -55,6 +55,11 @@ export function registerHttpRoutes(
     };
   });
 
+  app.post<{ Body: { title?: string } }>("/api/toggle", async (req) => {
+    const result = await daemon.toggle(req.body?.title);
+    return { action: result.action, ...toMeetingJson(result.meeting) };
+  });
+
   app.get("/api/settings", async () => {
     return {
       config: {
