@@ -19,16 +19,20 @@ export class StartMeetingUseCase {
   async execute(title?: string): Promise<Meeting> {
     const id = randomUUID();
     const audioDir = join(this.deps.dataDir, id);
-    mkdirSync(audioDir, { recursive: true });
     const startedAt = new Date();
     const finalTitle = title?.trim() || defaultTitle(startedAt);
+
+    // Start capture FIRST so a failed capture leaves no meeting row (F3)
+    await this.deps.capture.start();
+
+    // Only create meeting row and audio dir after capture succeeds
+    mkdirSync(audioDir, { recursive: true });
     const meeting = await this.deps.repository.createMeeting({
       id,
       title: finalTitle,
       startedAt,
       audioDir,
     });
-    await this.deps.capture.start();
     return meeting;
   }
 }

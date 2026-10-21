@@ -102,4 +102,60 @@ describe("MeetnoteDaemon", () => {
     expect(capture.started).toBe(false);
     expect((await daemon.getStatus()).state).toBe("idle");
   });
+
+  it("leaves no orphan meeting row when capture.start() fails (F3)", async () => {
+    const { daemon, capture, repository } = makeDaemon();
+    capture.setFailStart(true);
+    await expect(daemon.start("Test")).rejects.toThrow("capture start failed");
+    expect((await daemon.getStatus()).state).toBe("idle");
+    const meetings = await repository.listMeetings();
+    expect(meetings).toHaveLength(0);
+  });
+
+  it("full start→stop cycle leaves row completed with ended_at set (F3)", async () => {
+    const { daemon, capture, repository } = makeDaemon();
+    const meeting = await daemon.start("Cycle Test");
+    const pcm = sinePcm({ seconds: 0.1 });
+    capture.emitFrame({
+      source: "mic",
+      pcm: pcm.subarray(0, 3200),
+      seq: 0,
+      startMs: 0,
+    });
+    const stopped = await daemon.stop();
+    expect(stopped.status).toBe("completed");
+    expect(stopped.endedAt).not.toBeNull();
+    const stored = await repository.getMeeting(meeting.id);
+    expect(stored!.status).toBe("completed");
+    expect(stored!.endedAt).not.toBeNull();
+  });
+
+  it("concurrent start calls: one succeeds, one rejects CONFLICT, exactly one meeting row (F7)", async () => {
+    const { daemon, repository } = makeDaemon();
+    const [result1, result2] = await Promise.allSettled([
+      daemon.start("First"),
+      daemon.start("Second"),
+    ]);
+    const succeeded =
+      result1.status === "fulfilled" ? result1.value : result2.value;
+    const failed =
+      result1.status === "rejected" ? result1.reason : result2.reason;
+    expect(succeeded).toBeDefined();
+    expect(failed).toBeInstanceOf(ApplicationError);
+    expect(failed.code).toBe("CONFLICT");
+    const meetings = await repository.listMeetings();
+    expect(meetings).toHaveLength(1);
+  });
+
+  it("degraded flag cleared on recovered event (F8)", async () => {
+    const { daemon } = makeDaemon();
+    await daemon.start("Test");
+    // Emit degraded event
+    daemon.events.emit("degraded", { meetingId: "test" });
+    expect((await daemon.getStatus()).degraded).toBe(true);
+    // Emit recovered event
+    daemon.events.emit("recovered");
+    expect((await daemon.getStatus()).degraded).toBe(false);
+    await daemon.stop();
+  });
 });

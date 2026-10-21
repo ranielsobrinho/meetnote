@@ -7,8 +7,16 @@ import {
 export class FakeCapture implements AudioCapturePort {
   private emitter = new EventEmitter();
   started = false;
+  private failStart = false;
+
+  setFailStart(fail: boolean): void {
+    this.failStart = fail;
+  }
 
   async start(): Promise<void> {
+    if (this.failStart) {
+      throw new Error("capture start failed");
+    }
     this.started = true;
   }
 
