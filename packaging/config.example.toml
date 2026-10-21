@@ -1,0 +1,30 @@
+# ~/.config/meetnote/config.toml — all keys optional; shown with defaults.
+
+[general]
+data_dir = "~/.local/share/meetnote"
+language = "en"          # whisper language: "en", "pt", "auto", …
+
+[audio]
+mic_device = ""          # empty = current default source (re-resolved on restart)
+monitor_device = ""      # empty = "<default sink>.monitor"
+sample_rate = 16000
+
+[whisper]
+binary = "whisper-server"
+model_path = "~/.local/share/meetnote/models/ggml-small.en.bin"
+port = 8917
+threads = 4
+
+[llm]
+host = "http://127.0.0.1:11434"
+model = "llama3.1:8b"
+auto_summarize = true
+
+[server]
+socket_path = "~/.local/share/meetnote/meetnote.sock"
+http_port = 8916         # bound to 127.0.0.1 only
+http_host = "127.0.0.1"
+
+[storage]
+# "never" | "after_transcription" | "days:30"
+delete_audio_after = "never"

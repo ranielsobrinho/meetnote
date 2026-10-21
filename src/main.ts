@@ -9,6 +9,7 @@ import { WhisperServerProcess } from "./infrastructure/stt/WhisperServerProcess.
 import { OllamaSummarizer } from "./infrastructure/llm/OllamaSummarizer.js";
 import { MeetnoteDaemon } from "./usecases/daemon/MeetnoteDaemon.js";
 import { RecoverOrphanedMeetingsUseCase } from "./usecases/recovery/RecoverOrphanedMeetingsUseCase.js";
+import { applyAudioRetention } from "./infrastructure/audio/AudioRetention.js";
 import {
   buildSocketServer,
   listenOnSocket,
@@ -65,6 +66,14 @@ export async function startDaemonProcess(
 
   // Crash recovery (ADR-4 / Phase 3): flag orphans before serving
   await new RecoverOrphanedMeetingsUseCase(repository, logger).execute();
+
+  // Audio retention policy (Task 26): delete WAVs per config
+  await applyAudioRetention(
+    repository,
+    config.storage.deleteAudioAfter,
+    Date.now(),
+    logger,
+  );
 
   const socketApp = buildSocketServer(daemon, false);
   await listenOnSocket(socketApp, config.server.socketPath);

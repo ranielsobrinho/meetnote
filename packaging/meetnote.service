@@ -1,0 +1,16 @@
+# ~/.config/systemd/user/meetnote.service
+[Unit]
+Description=Meetnote — local meeting recorder daemon
+After=pipewire.service wireplumber.service pipewire-pulse.service
+Wants=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/meetnote daemon
+Restart=on-failure
+RestartSec=2
+# Give whisper-server child a chance to die with the daemon
+KillMode=control-group
+
+[Install]
+WantedBy=default.target
