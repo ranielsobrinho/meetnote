@@ -11,16 +11,14 @@ export interface DoctorCheck {
 }
 
 export interface DoctorDeps {
-  execFile: (cmd: string) => Promise<string>;
+  execFile: (cmd: string, args?: string[]) => Promise<string>;
   fileExists: (path: string) => boolean;
   httpGet: (url: string) => Promise<{ ok: boolean; models?: string[] }>;
 }
 
 const defaultDeps: DoctorDeps = {
-  execFile: async (cmd) =>
-    promisify(execFile)(cmd.split(" ")[0]!, cmd.split(" ").slice(1), {
-      timeout: 5_000,
-    }).then((r) => r.stdout),
+  execFile: async (cmd, args = []) =>
+    promisify(execFile)(cmd, args, { timeout: 5_000 }).then((r) => r.stdout),
   fileExists: existsSync,
   httpGet: async (url) => {
     const res = await fetch(url, { signal: AbortSignal.timeout(2_000) });
@@ -48,7 +46,7 @@ export async function runDoctorWith(
 
   // PipeWire / pactl
   try {
-    const out = await deps.execFile("pactl info");
+    const out = await deps.execFile("pactl", ["info"]);
     checks.push({
       name: "PipeWire (pactl)",
       ok: out.includes("Server String"),
@@ -65,7 +63,7 @@ export async function runDoctorWith(
   }
 
   try {
-    await deps.execFile("parec --version");
+    await deps.execFile("parec", ["--version"]);
     checks.push({ name: "parec", ok: true, required: true });
   } catch (err) {
     checks.push({
@@ -78,8 +76,12 @@ export async function runDoctorWith(
 
   // devices
   try {
-    const sources = (await deps.execFile("pactl list short sources")).trim();
-    const sinks = (await deps.execFile("pactl list short sinks")).trim();
+    const sources = (
+      await deps.execFile("pactl", ["list", "short", "sources"])
+    ).trim();
+    const sinks = (
+      await deps.execFile("pactl", ["list", "short", "sinks"])
+    ).trim();
     checks.push({
       name: "audio devices",
       ok: sources.length > 0 && sinks.length > 0,
@@ -97,7 +99,7 @@ export async function runDoctorWith(
 
   // whisper-server binary + model
   try {
-    await deps.execFile(`${config.whisper.binary} --help`);
+    await deps.execFile(config.whisper.binary, ["--help"]);
     checks.push({
       name: "whisper-server binary",
       ok: true,
