@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { ApplicationError } from "./domain/errors/ApplicationError.js";
 
@@ -38,7 +38,13 @@ export function defaultConfig(): MeetnoteConfig {
 }
 
 export function expandHome(p: string): string {
-  return p.startsWith("~") ? resolve(homedir(), p.slice(1)) : p;
+  if (p.startsWith("~/")) {
+    return join(homedir(), p.slice(2));
+  }
+  if (p === "~") {
+    return homedir();
+  }
+  return p;
 }
 
 export function defaultConfigPath(): string {
