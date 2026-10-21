@@ -80,6 +80,7 @@ export class MeetnoteDaemon {
   private unsubscribe: (() => void) | null = null;
   private segmentCount = 0;
   private degraded = false;
+  private starting = false; // F7: concurrent start guard
 
   readonly startMeeting: StartMeetingUseCase;
   readonly stopMeetingUseCase: StopMeetingUseCase;
@@ -118,43 +119,56 @@ export class MeetnoteDaemon {
     this.events.on("degraded", () => {
       this.degraded = true;
     });
+    // F8: clear degraded flag on recovered
+    this.events.on("recovered", () => {
+      this.degraded = false;
+    });
   }
 
   async start(title?: string): Promise<Meeting> {
-    if (this.state !== "idle") {
+    if (this.state !== "idle" || this.starting) {
       throw new ApplicationError(
         `cannot start while ${this.state}`,
         "CONFLICT",
       );
     }
-    const meeting = await this.startMeeting.execute(title);
-    this.activeMeetingId = meeting.id;
-    this.segmentCount = 0;
-    this.degraded = false;
-    this.state = "recording";
+    this.starting = true;
+    try {
+      const meeting = await this.startMeeting.execute(title);
+      this.activeMeetingId = meeting.id;
+      this.segmentCount = 0;
+      this.degraded = false;
+      this.state = "recording";
 
-    this.micWriter = new StreamingWavWriter(join(meeting.audioDir, "mic.wav"));
-    this.sysWriter = new StreamingWavWriter(join(meeting.audioDir, "sys.wav"));
-    await this.micWriter.open();
-    await this.sysWriter.open();
+      this.micWriter = new StreamingWavWriter(
+        join(meeting.audioDir, "mic.wav"),
+      );
+      this.sysWriter = new StreamingWavWriter(
+        join(meeting.audioDir, "sys.wav"),
+      );
+      await this.micWriter.open();
+      await this.sysWriter.open();
 
-    this.pipeline = new TranscriptionPipeline({
-      meetingId: meeting.id,
-      transcriber: this.opts.transcriber,
-      repository: this.opts.repository,
-      events: this.events,
-      chunkerOptions: this.opts.chunkerOptions,
-      maxQueue: this.opts.maxQueue,
-      logger: this.opts.logger,
-    });
-    this.unsubscribe = this.opts.capture.onFrame((frame) =>
-      this.handleFrame(frame),
-    );
+      this.pipeline = new TranscriptionPipeline({
+        meetingId: meeting.id,
+        transcriber: this.opts.transcriber,
+        repository: this.opts.repository,
+        events: this.events,
+        chunkerOptions: this.opts.chunkerOptions,
+        maxQueue: this.opts.maxQueue,
+        logger: this.opts.logger,
+      });
+      this.unsubscribe = this.opts.capture.onFrame((frame) =>
+        this.handleFrame(frame),
+      );
 
-    this.emitStatus();
-    this.notifier.notify("Meetnote", `Recording "${meeting.title}"`);
-    this.opts.logger?.info({ meetingId: meeting.id }, "recording started");
-    return meeting;
+      this.emitStatus();
+      this.notifier.notify("Meetnote", `Recording "${meeting.title}"`);
+      this.opts.logger?.info({ meetingId: meeting.id }, "recording started");
+      return meeting;
+    } finally {
+      this.starting = false;
+    }
   }
 
   private handleFrame(frame: AudioFrame): void {
