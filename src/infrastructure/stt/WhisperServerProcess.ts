@@ -134,6 +134,13 @@ export class WhisperServerProcess implements TranscriberPort {
     child.stderr?.on("data", (b: Buffer) =>
       this.opts.logger?.debug({ err: b.toString().trim() }, "whisper-server"),
     );
+    child.on("error", (err) => {
+      this.opts.logger?.error({ err }, "whisper-server spawn error");
+      this.child = null;
+      if (!this.stopped) {
+        void this.restartWithBackoff();
+      }
+    });
     child.on("exit", () => {
       this.child = null;
       if (!this.stopped) {

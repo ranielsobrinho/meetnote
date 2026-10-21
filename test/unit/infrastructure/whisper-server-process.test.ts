@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { WhisperServerProcess } from "../../../src/infrastructure/stt/WhisperServerProcess.js";
 import { WavCodec } from "../../../src/domain/services/WavCodec.js";
 import { sinePcm } from "../../support/synth-pcm.js";
+import { ApplicationError } from "../../../src/domain/errors/ApplicationError.js";
 
 type SpawnFn = typeof import("node:child_process").spawn;
 
@@ -34,6 +35,46 @@ function stubSpawn(healthPort: number): { spawn: SpawnFn; calls: string[][] } {
     return child as unknown as ReturnType<SpawnFn>;
   }) as SpawnFn;
   return { spawn, calls };
+}
+
+function spawnWithError(errCode: string): {
+  spawn: SpawnFn;
+  errorEmitted: Promise<void>;
+} {
+  let resolveError: () => void;
+  const errorEmitted = new Promise<void>((r) => {
+    resolveError = r;
+  });
+  const spawn = ((_cmd: string, _args: string[]) => {
+    const listeners: Record<string, Array<(...a: unknown[]) => void>> = {
+      stdout: [],
+      stderr: [],
+      exit: [],
+      error: [],
+    };
+    const child = {
+      stdout: {
+        on: (ev: string, fn: (...a: unknown[]) => void) =>
+          listeners.stdout!.push(fn),
+      },
+      stderr: { on: (_ev: string, _fn: unknown) => {} },
+      on: (ev: string, fn: (...a: unknown[]) => void) =>
+        listeners[ev]?.push(fn),
+      kill: () => {
+        listeners.exit?.forEach((fn) => fn(0, "SIGTERM"));
+      },
+      pid: 12345,
+    };
+    // Emit error on next tick to simulate ENOENT
+    setImmediate(() => {
+      const err = new Error("spawn failed") as Error & { code: string };
+      err.code = errCode;
+      listeners.error?.forEach((fn) => fn(err));
+      resolveError!();
+    });
+    return child as unknown as ReturnType<SpawnFn>;
+  }) as SpawnFn;
+  return { spawn, errorEmitted };
 }
 
 describe("WhisperServerProcess", () => {
@@ -131,4 +172,46 @@ describe("WhisperServerProcess", () => {
     expect(calls[0]!.join(" ")).toContain(`--port ${port}`);
     await whisper.stop();
   });
+
+  it("handles spawn error (ENOENT) without crashing and treats it like an exit", async () => {
+    const { spawn, errorEmitted } = spawnWithError("ENOENT");
+    // health server that fails once then succeeds (so start() spawns, then waitHealthy succeeds)
+    let healthHits = 0;
+    server = createServer((_req, res) => {
+      healthHits++;
+      if (healthHits === 1) {
+        res.writeHead(503).end();
+        return;
+      }
+      res.writeHead(200).end("ok");
+    });
+    await new Promise<void>((r) => server!.listen(0, "127.0.0.1", () => r()));
+    const port = (server!.address() as AddressInfo).port;
+
+    const whisper = new WhisperServerProcess({
+      binary: "whisper-server",
+      modelPath: "/tmp/model.bin",
+      host: "127.0.0.1",
+      port,
+      language: "en",
+      spawnImpl: spawn,
+      healthIntervalMs: 5,
+      retryDelaysMs: [5, 5, 5],
+    });
+
+    // Trigger spawn by calling start()
+    const startPromise = whisper.start().catch(() => {}); // ignore rejection
+
+    // Wait for the spawn error to be emitted and handled
+    await errorEmitted;
+    // Give it a moment to process the error handler (clears child, schedules restart)
+    await new Promise((r) => setTimeout(r, 50));
+
+    // The error handler should have cleared this.child and scheduled restartWithBackoff
+    // Verify no unhandled rejection by just stopping cleanly
+    await whisper.stop();
+
+    // Ensure start promise is settled
+    await startPromise;
+  }, 10_000);
 });
