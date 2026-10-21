@@ -130,6 +130,8 @@ async function main(): Promise<void> {
       const out = flags.out
         ? String(flags.out)
         : `${id.slice(0, 8)}.${format === "html" ? "html" : "md"}`;
+      const force = Boolean(flags.force);
+      resolveExportTarget(out, force);
       const { writeFileSync } = await import("node:fs");
       writeFileSync(out, res.body.content);
       console.log(`wrote ${out}`);
@@ -184,6 +186,16 @@ function fail(res: { status: number; body: unknown }): never {
     JSON.stringify(res.body);
   console.error(`error (HTTP ${res.status}): ${message}`);
   process.exit(1);
+}
+
+function resolveExportTarget(out: string, force: boolean): void {
+  const { existsSync } = require("node:fs");
+  if (existsSync(out) && !force) {
+    console.error(
+      `error: output file "${out}" already exists (use --force to overwrite)`,
+    );
+    process.exit(1);
+  }
 }
 
 main().catch((err: Error) => {
