@@ -1,7 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { ApplicationError } from "../../domain/errors/ApplicationError.js";
 import { MeetnoteDaemon } from "../../usecases/daemon/MeetnoteDaemon.js";
+import { SummarizeMeetingUseCase } from "../../usecases/summarize/SummarizeMeetingUseCase.js";
+import { RetranscribeMeetingUseCase } from "../../usecases/recovery/RetranscribeMeetingUseCase.js";
 import { toMeetingJson, toSegmentJson, toSummaryJson } from "../presenters.js";
+import { buildMarkdownExport, buildHtmlExport } from "../http/export.js";
 
 const ERROR_STATUS: Record<string, number> = {
   VALIDATION_ERROR: 400,
@@ -25,7 +28,7 @@ export function registerSocketRoutes(
   const startBody = {
     type: "object",
     additionalProperties: false,
-    properties: { title: { type: "string" } },
+    properties: { title: { type: "string", maxLength: 200 } },
     required: [],
   };
 
@@ -94,6 +97,74 @@ export function registerSocketRoutes(
     async (req) => {
       const hits = await daemon.repository.searchTranscript(req.query.q);
       return { hits };
+    },
+  );
+
+  // Summarize meeting (F5)
+  app.post<{
+    Params: { id: string };
+    Body: { model?: string; force?: boolean };
+  }>("/meetings/:id/summarize", async (req, reply) => {
+    if (!daemon.summarizer) {
+      throw new ApplicationError("summarizer not configured", "UNAVAILABLE");
+    }
+    const useCase = new SummarizeMeetingUseCase({
+      repository: daemon.repository,
+      summarizer: daemon.summarizer,
+      model: req.body?.model ?? "llama3.1:8b",
+      events: daemon.events,
+    });
+    const summary = await useCase.summarize({
+      meetingId: req.params.id,
+      model: req.body?.model,
+    });
+    reply.send({ summary: toSummaryJson(summary) });
+  });
+
+  // Retranscribe meeting (F5)
+  app.post<{ Params: { id: string }; Body: { force?: boolean } }>(
+    "/meetings/:id/retranscribe",
+    async (req) => {
+      const useCase = new RetranscribeMeetingUseCase({
+        repository: daemon.repository,
+        transcriber: daemon.transcriber,
+        events: daemon.events,
+      });
+      await useCase.execute({
+        meetingId: req.params.id,
+        force: req.body?.force,
+      });
+      return { ok: true };
+    },
+  );
+
+  // Export meeting (F5)
+  app.get<{ Params: { id: string }; Querystring: { format?: string } }>(
+    "/meetings/:id/export",
+    async (req, reply) => {
+      const meeting = await daemon.repository.getMeeting(req.params.id);
+      if (!meeting)
+        throw new ApplicationError(
+          `meeting ${req.params.id} not found`,
+          "NOT_FOUND",
+        );
+      const [segments, summaries] = await Promise.all([
+        daemon.repository.listSegments(req.params.id),
+        daemon.repository.listSummaries(req.params.id),
+      ]);
+      const format = req.query.format ?? "md";
+      if (format === "md") {
+        reply.type("text/markdown; charset=utf-8");
+        return buildMarkdownExport(meeting, segments, summaries);
+      }
+      if (format === "html") {
+        reply.type("text/html; charset=utf-8");
+        return buildHtmlExport(meeting, segments, summaries);
+      }
+      throw new ApplicationError(
+        `unsupported export format: ${format}`,
+        "VALIDATION_ERROR",
+      );
     },
   );
 }

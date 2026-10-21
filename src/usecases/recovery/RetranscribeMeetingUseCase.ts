@@ -23,6 +23,11 @@ export interface RetranscribeDeps {
   ) => Promise<Buffer>;
 }
 
+export interface RetranscribeInput {
+  meetingId: string;
+  force?: boolean;
+}
+
 /**
  * Re-runs the transcription pipeline over the saved WAVs of an interrupted
  * (or completed) meeting, replacing nothing — new segments are appended and
@@ -31,10 +36,22 @@ export interface RetranscribeDeps {
 export class RetranscribeMeetingUseCase {
   constructor(private readonly deps: RetranscribeDeps) {}
 
-  async execute(meetingId: string): Promise<void> {
+  async execute(input: RetranscribeInput): Promise<void> {
+    const { meetingId, force } = input;
     const meeting = await this.deps.repository.getMeeting(meetingId);
     if (!meeting)
       throw new ApplicationError(`meeting ${meetingId} not found`, "NOT_FOUND");
+
+    // F6: double-append guard
+    if (!force) {
+      const segments = await this.deps.repository.listSegments(meetingId);
+      if (meeting.status === "completed" && segments.length > 0) {
+        throw new ApplicationError(
+          "meeting already transcribed; pass force to re-transcribe",
+          "CONFLICT",
+        );
+      }
+    }
 
     await this.deps.repository.setMeetingStatus(meetingId, "processing");
     const pipeline = new TranscriptionPipeline({

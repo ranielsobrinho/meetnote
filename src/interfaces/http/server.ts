@@ -12,6 +12,13 @@ export interface HttpServerOptions {
   model: string;
   logger?: boolean;
   serveStatic?: boolean;
+  config: {
+    dataDir: string;
+    language: string;
+    modelPath: string;
+    llmModel: string;
+    httpPort: number;
+  };
 }
 
 /** TCP server bound to 127.0.0.1 for the UI (ADR-1). */
@@ -25,6 +32,7 @@ export async function buildHttpServer(
     daemon,
     repository,
     summarizerOpts: { model: opts.model },
+    config: opts.config,
   });
   await registerWebSocket(app, daemon);
 

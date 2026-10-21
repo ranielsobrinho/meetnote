@@ -19,13 +19,20 @@ export interface HttpRouteDeps {
   daemon: MeetnoteDaemon;
   repository: MeetingRepositoryPort;
   summarizerOpts: { model: string };
+  config: {
+    dataDir: string;
+    language: string;
+    modelPath: string;
+    llmModel: string;
+    httpPort: number;
+  };
 }
 
 export function registerHttpRoutes(
   app: FastifyInstance,
   deps: HttpRouteDeps,
 ): void {
-  const { daemon, repository } = deps;
+  const { daemon, repository, config } = deps;
 
   app.setErrorHandler((err, _req, reply) => {
     const error = err as ApplicationError;
@@ -45,6 +52,18 @@ export function registerHttpRoutes(
       recordingStartedAt: s.recordingStartedAt,
       degraded: s.degraded,
       segmentsSoFar: s.segmentsSoFar,
+    };
+  });
+
+  app.get("/api/settings", async () => {
+    return {
+      config: {
+        dataDir: config.dataDir,
+        language: config.language,
+        modelPath: config.modelPath,
+        llmModel: config.llmModel,
+        httpPort: config.httpPort,
+      },
     };
   });
 
@@ -109,7 +128,7 @@ export function registerHttpRoutes(
     },
   );
 
-  app.post<{ Params: { id: string } }>(
+  app.post<{ Params: { id: string }; Body: { force?: boolean } }>(
     "/api/meetings/:id/retranscribe",
     async (req) => {
       const useCase = new RetranscribeMeetingUseCase({
@@ -118,7 +137,10 @@ export function registerHttpRoutes(
         events: daemon.events,
         logger: app.log as never,
       });
-      await useCase.execute(req.params.id);
+      await useCase.execute({
+        meetingId: req.params.id,
+        force: req.body?.force,
+      });
       return { ok: true };
     },
   );

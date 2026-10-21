@@ -26,7 +26,16 @@ async function makeHttp() {
     summarizer: new FakeSummarizer(),
     autoSummarize: false,
   });
-  app = await buildHttpServer(daemon, repository, { model: "llama3.1:8b" });
+  app = await buildHttpServer(daemon, repository, {
+    model: "llama3.1:8b",
+    config: {
+      dataDir: "/test/data",
+      language: "en",
+      modelPath: "/test/model.bin",
+      llmModel: "llama3.1:8b",
+      httpPort: 8916,
+    },
+  });
   return { app, daemon, repository };
 }
 
@@ -35,6 +44,20 @@ describe("HTTP API for the UI", () => {
     const { app } = await makeHttp();
     const res = await app.inject({ method: "GET", url: "/api/status" });
     expect(JSON.parse(res.body).state).toBe("idle");
+  });
+
+  it("GET /api/settings returns config fields", async () => {
+    const { app } = await makeHttp();
+    const res = await app.inject({ method: "GET", url: "/api/settings" });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.config).toEqual({
+      dataDir: "/test/data",
+      language: "en",
+      modelPath: "/test/model.bin",
+      llmModel: "llama3.1:8b",
+      httpPort: 8916,
+    });
   });
 
   it("POST /api/meetings/:id/summarize streams nothing but saves a summary", async () => {

@@ -71,6 +71,13 @@ export async function startDaemonProcess(
 
   const httpApp = await buildHttpServer(daemon, repository, {
     model: config.llm.model,
+    config: {
+      dataDir: config.general.dataDir,
+      language: config.general.language,
+      modelPath: config.whisper.modelPath,
+      llmModel: config.llm.model,
+      httpPort: config.server.httpPort,
+    },
   });
   await httpApp.listen({
     port: config.server.httpPort,
@@ -91,6 +98,8 @@ export async function startDaemonProcess(
   );
 
   const shutdown = async (signal: string): Promise<void> => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     logger.info({ signal }, "shutting down");
     await daemon.shutdown();
     await capture.stop();
@@ -100,6 +109,7 @@ export async function startDaemonProcess(
     db.close();
     process.exit(0);
   };
+  let shuttingDown = false;
 
   return { daemon, config, shutdown };
 }
