@@ -198,10 +198,8 @@ export class MeetnoteDaemon {
 
   private async runAutoSummary(meetingId: string): Promise<void> {
     try {
-      const { SummarizeMeetingUseCase } = await import(
-        // @ts-expect-error module arrives in Task 17
-        "../summarize/SummarizeMeetingUseCase.js"
-      );
+      const { SummarizeMeetingUseCase } =
+        await import("../summarize/SummarizeMeetingUseCase.js");
       const useCase = new SummarizeMeetingUseCase({
         repository: this.opts.repository,
         summarizer: this.opts.summarizer!,
