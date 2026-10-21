@@ -1,0 +1,43 @@
+# Maintainer: Raniel Sobrinho
+pkgname=meetnote
+pkgver=0.1.0
+pkgdesc="Local-first meeting recorder, transcriber and summarizer (PipeWire + whisper.cpp + Ollama)"
+arch=('x86_64')
+url="https://github.com/ranielsobrinho/meetnote"
+license=('MIT')
+depends=('nodejs' 'pipewire-pulse' 'libnotify' 'whisper-cpp')
+optdepends=(
+  'ollama: local LLM summaries'
+  'chromium: pdf export via headless print'
+)
+makedepends=('npm' 'git')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  npm ci
+  npm run build
+  cd ui && npm ci && npm run build && cd ..
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -dm755 "$pkgdir/usr/lib/$pkgname"
+  cp -r dist ui "$pkgdir/usr/lib/$pkgname/"
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/meetnote" << 'EOF'
+#!/bin/sh
+exec node /usr/lib/meetnote/dist/interfaces/cli/meetnote.js "$@"
+EOF
+
+  install -Dm644 packaging/meetnote.service \
+    "$pkgdir/usr/lib/systemd/user/meetnote.service"
+  install -Dm644 packaging/config.example.toml \
+    "$pkgdir/usr/share/$pkgname/config.example.toml"
+  install -Dm644 packaging/waybar-module.json \
+    "$pkgdir/usr/share/$pkgname/waybar-module.json"
+  install -Dm644 packaging/hyprland-bind.conf \
+    "$pkgdir/usr/share/$pkgname/hyprland-bind.conf"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
