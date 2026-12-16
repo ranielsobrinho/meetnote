@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "build": "tsc && npm run build:ui",
-    "build:ui": "cd ui && npm install && npm run build",
+    "build:ui": "cd ui && npm ci && npm run build",
     "start": "node dist/main.js",
     "test": "vitest run",
     "test:unit": "vitest run test/unit",

@@ -19,7 +19,8 @@ added here when the package is available. For now, install from source below.
 ### From source
 
 ```bash
-git clone <repo> && cd meetnote
+git clone https://github.com/ranielsobrinho/meetnote.git
+cd meetnote
 ./packaging/install.sh
 ```
 
@@ -92,13 +93,14 @@ audio retention). The UI at Settings shows the effective values.
 ## Development
 
 ```bash
-npm install && npm test          # vitest (unit + integration)
+npm ci && npm test               # vitest (unit + integration)
 npm run dev                      # tsx watch (daemon on :8916 + socket)
 cd ui && npm run dev             # vite dev server with proxy
 MEETNOTE_E2E=1 npm test          # + real whisper/ollama tests
 ```
 
-Architecture: hexagonal (ports & adapters) — see `PLAN.md`.
+Architecture: hexagonal (ports & adapters) — see `PLAN.md`. See `RELEASE.md` for
+the manual QA checklist, package build, GitHub release, and AUR submission steps.
 
 ## License
 
