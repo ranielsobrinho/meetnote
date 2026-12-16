@@ -11,14 +11,13 @@ optdepends=(
   'chromium: pdf export via headless print'
 )
 makedepends=('npm' 'git')
-source=("$pkgname-$pkgver.tar.gz")
+source=("$pkgname-$pkgver.tar.gz::https://github.com/ranielsobrinho/meetnote/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 build() {
   cd "$pkgname-$pkgver"
   npm ci
   npm run build
-  cd ui && npm ci && npm run build && cd ..
 }
 
 package() {
