@@ -6,7 +6,7 @@ Wants=pipewire.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/meetnote daemon
+ExecStart=/usr/bin/node /usr/bin/meetnote daemon
 Restart=on-failure
 RestartSec=2
 # Give whisper-server child a chance to die with the daemon
