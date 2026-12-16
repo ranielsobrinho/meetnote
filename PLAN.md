@@ -1,5 +1,12 @@
 # Meetnote Implementation Plan
 
+## Current completion status (2026-12-16)
+
+- Code for tasks 2–7 and 9–27 is present based on repository and commit history; unchecked manual verification steps remain pending below.
+- Task 1’s Omarchy audio spike, Task 8’s manual recording check, selected UI/manual integration checks, and Task 28’s Omarchy QA and release steps remain pending.
+- Local verification passed: `npm run format:check`, `npx tsc --noEmit`, `npm run build:ui`, and `npm test` (95 passed, 2 opt-in real-model tests skipped).
+- Release packaging still needs a real source archive and checksum before publishing the PKGBUILD.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a local, privacy-first meeting recorder/transcriber/summarizer daemon for Omarchy that captures mic + system audio via PipeWire, transcribes live with whisper.cpp, summarizes with Ollama, and is controlled via CLI, Hyprland keybind, Waybar module and a local web UI — with zero cloud calls.
@@ -160,7 +167,7 @@ kill %1
 
 - Create: `package.json`, `tsconfig.json`, `vitest.config.ts`, `.gitignore`, `src/main.ts`, `test/smoke.test.ts`
 
-- [ ] **Step 1: Init repo and root files**
+- [x] **Step 1: Init repo and root files**
 
 ```bash
 mkdir -p meetnote && cd meetnote && git init
@@ -264,7 +271,7 @@ ui/node_modules/
 *.tsbuildinfo
 ```
 
-- [ ] **Step 2: Write the smoke test**
+- [x] **Step 2: Write the smoke test**
 
 `test/smoke.test.ts`:
 
@@ -278,7 +285,7 @@ describe("meetnote", () => {
 });
 ```
 
-- [ ] **Step 3: Install, verify pipeline**
+- [x] **Step 3: Install, verify pipeline**
 
 ```bash
 npm install
@@ -287,7 +294,7 @@ npx tsc --noEmit    # clean
 npm run format:check
 ```
 
-- [ ] **Step 4: Commit** — `chore: scaffold meetnote (ts esm, vitest, prettier)`
+- [x] **Step 4: Commit** — `chore: scaffold meetnote (ts esm, vitest, prettier)`
 
 ### Task 3: Config module
 
@@ -296,7 +303,7 @@ npm run format:check
 - Create: `src/config.ts`
 - Test: `test/unit/config.test.ts`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `test/unit/config.test.ts`:
 
@@ -349,9 +356,9 @@ http_port = 9000
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/config.test.ts` → FAIL (module not found).
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/config.test.ts` → FAIL (module not found).
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/config.ts`:
 
@@ -467,9 +474,9 @@ export function loadConfig(opts: { configPath?: string } = {}): MeetnoteConfig {
 }
 ```
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/config.test.ts` → 3 PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/config.test.ts` → 3 PASS.
 
-- [ ] **Step 5: Commit** — `feat: config module with defaults, toml merge and validation`
+- [x] **Step 5: Commit** — `feat: config module with defaults, toml merge and validation`
 
 ### Task 4: Domain entities, ports and errors
 
@@ -478,7 +485,7 @@ export function loadConfig(opts: { configPath?: string } = {}): MeetnoteConfig {
 - Create: `src/domain/errors/ApplicationError.ts`, `src/domain/entities/{Meeting,Segment,Summary}.ts`, `src/domain/ports/{AudioCapturePort,TranscriberPort,SummarizerPort,MeetingRepositoryPort}.ts`
 - Test: `test/unit/domain/application-error.test.ts`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `test/unit/domain/application-error.test.ts`:
 
@@ -496,9 +503,9 @@ describe("ApplicationError", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/domain/application-error.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/domain/application-error.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement all domain files**
+- [x] **Step 3: Implement all domain files**
 
 `src/domain/errors/ApplicationError.ts`:
 
@@ -671,9 +678,9 @@ export interface MeetingRepositoryPort {
 }
 ```
 
-- [ ] **Step 4: Verify** — `npx vitest run test/unit/domain` → PASS; `npx tsc --noEmit` → clean.
+- [x] **Step 4: Verify** — `npx vitest run test/unit/domain` → PASS; `npx tsc --noEmit` → clean.
 
-- [ ] **Step 5: Commit** — `feat: domain entities, ports and ApplicationError`
+- [x] **Step 5: Commit** — `feat: domain entities, ports and ApplicationError`
 
 ### Task 5: WavCodec + StreamingWavWriter
 
@@ -682,7 +689,7 @@ export interface MeetingRepositoryPort {
 - Create: `src/domain/services/WavCodec.ts`, `src/infrastructure/audio/StreamingWavWriter.ts`
 - Test: `test/unit/domain/wav-codec.test.ts`, `test/unit/infrastructure/streaming-wav-writer.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `test/unit/domain/wav-codec.test.ts`:
 
@@ -781,7 +788,7 @@ describe("StreamingWavWriter", () => {
 });
 ```
 
-- [ ] **Step 2: Write test support `synth-pcm.ts` (shared with later tests)**
+- [x] **Step 2: Write test support `synth-pcm.ts` (shared with later tests)**
 
 `test/support/synth-pcm.ts`:
 
@@ -827,9 +834,9 @@ export function speechBursts(opts: {
 }
 ```
 
-- [ ] **Step 3: Run to verify they fail** — `npx vitest run test/unit/domain/wav-codec.test.ts test/unit/infrastructure` → FAIL (WavCodec not found).
+- [x] **Step 3: Run to verify they fail** — `npx vitest run test/unit/domain/wav-codec.test.ts test/unit/infrastructure` → FAIL (WavCodec not found).
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `src/domain/services/WavCodec.ts`:
 
@@ -978,9 +985,9 @@ export class StreamingWavWriter {
 }
 ```
 
-- [ ] **Step 5: Run to verify they pass** — `npx vitest run test/unit/domain/wav-codec.test.ts test/unit/infrastructure` → PASS.
+- [x] **Step 5: Run to verify they pass** — `npx vitest run test/unit/domain/wav-codec.test.ts test/unit/infrastructure` → PASS.
 
-- [ ] **Step 6: Commit** — `feat: WAV codec and crash-safe streaming WAV writer`
+- [x] **Step 6: Commit** — `feat: WAV codec and crash-safe streaming WAV writer`
 
 ### Task 6: PactlDevices — device resolution
 
@@ -989,7 +996,7 @@ export class StreamingWavWriter {
 - Create: `src/infrastructure/audio/PactlDevices.ts`
 - Test: `test/unit/infrastructure/pactl-devices.test.ts`
 
-- [ ] **Step 1: Write the failing test** (exec is injected, so no real pactl)
+- [x] **Step 1: Write the failing test** (exec is injected, so no real pactl)
 
 `test/unit/infrastructure/pactl-devices.test.ts`:
 
@@ -1040,9 +1047,9 @@ describe("PactlDevices", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/infrastructure/pactl-devices.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/infrastructure/pactl-devices.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/infrastructure/audio/PactlDevices.ts`:
 
@@ -1104,9 +1111,9 @@ export class PactlDevices {
 }
 ```
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/infrastructure/pactl-devices.test.ts` → PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/infrastructure/pactl-devices.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: pactl device resolution with injectable exec`
+- [x] **Step 5: Commit** — `feat: pactl device resolution with injectable exec`
 
 ### Task 7: ParecCapture — supervised dual-stream capture
 
@@ -1115,7 +1122,7 @@ export class PactlDevices {
 - Create: `src/infrastructure/audio/ParecCapture.ts`
 - Test: `test/unit/infrastructure/parec-capture.test.ts`, `test/support/fake-parec.mjs`
 
-- [ ] **Step 1: Create a fake `parec` executable for tests**
+- [x] **Step 1: Create a fake `parec` executable for tests**
 
 `test/support/fake-parec.mjs` (invoked as `node fake-parec.mjs --device=X`; emits a burst of PCM bytes then exits so restart logic is observable):
 
@@ -1141,7 +1148,7 @@ process.stdout.write(buf, () => {
 setInterval(() => {}, 1000);
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `test/unit/infrastructure/parec-capture.test.ts`:
 
@@ -1212,9 +1219,9 @@ describe("ParecCapture", () => {
 });
 ```
 
-- [ ] **Step 3: Run to verify it fails** — `npx vitest run test/unit/infrastructure/parec-capture.test.ts` → FAIL.
+- [x] **Step 3: Run to verify it fails** — `npx vitest run test/unit/infrastructure/parec-capture.test.ts` → FAIL.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `src/infrastructure/audio/ParecCapture.ts`:
 
@@ -1394,9 +1401,9 @@ export class ParecCapture implements AudioCapturePort {
 }
 ```
 
-- [ ] **Step 5: Run to verify it passes** — `npx vitest run test/unit/infrastructure/parec-capture.test.ts` → PASS (both tests; may take ~1 s due to restart backoff).
+- [x] **Step 5: Run to verify it passes** — `npx vitest run test/unit/infrastructure/parec-capture.test.ts` → PASS (both tests; may take ~1 s due to restart backoff).
 
-- [ ] **Step 6: Commit** — `feat: supervised parec capture with device re-resolution and shared clock`
+- [x] **Step 6: Commit** — `feat: supervised parec capture with device re-resolution and shared clock`
 
 ### Task 8: `record` dev harness — Phase 1 exit criteria
 
@@ -1405,7 +1412,7 @@ export class ParecCapture implements AudioCapturePort {
 - Create: `src/tools/record.ts`
 - (No unit test — this is the manual Phase 1 exit gate; it is a thin composition of already-tested parts.)
 
-- [ ] **Step 1: Implement**
+- [x] **Step 1: Implement**
 
 `src/tools/record.ts`:
 
@@ -1459,7 +1466,7 @@ ffprobe /tmp/meetnote-record/mic.wav   # expect: pcm_s16le, 16000 Hz, mono
 
 Two aligned, clean WAV files play back correctly (your voice on mic, app audio on sys).
 
-- [ ] **Step 3: Commit** — `feat: record dev harness for Phase 1 exit criteria`
+- [x] **Step 3: Commit** — `feat: record dev harness for Phase 1 exit criteria`
 
 ## Phase 2: Transcription pipeline
 
@@ -1470,7 +1477,7 @@ Two aligned, clean WAV files play back correctly (your voice on mic, app audio o
 - Create: `src/domain/services/PcmChunker.ts`
 - Test: `test/unit/domain/pcm-chunker.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `test/unit/domain/pcm-chunker.test.ts`:
 
@@ -1596,9 +1603,9 @@ describe("PcmChunker", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/domain/pcm-chunker.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/domain/pcm-chunker.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/domain/services/PcmChunker.ts`:
 
@@ -1756,9 +1763,9 @@ function frameMsOf(frame: Buffer): number {
 }
 ```
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/domain/pcm-chunker.test.ts` → PASS (tune nothing; if a boundary assertion is off by one frame, the ±FRAME_MS tolerance in the test already covers it).
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/domain/pcm-chunker.test.ts` → PASS (tune nothing; if a boundary assertion is off by one frame, the ±FRAME_MS tolerance in the test already covers it).
 
-- [ ] **Step 5: Commit** — `feat: energy-based PCM chunker with overlap and force-cut`
+- [x] **Step 5: Commit** — `feat: energy-based PCM chunker with overlap and force-cut`
 
 ### Task 10: OverlapDeduper + HallucinationFilter
 
@@ -1767,7 +1774,7 @@ function frameMsOf(frame: Buffer): number {
 - Create: `src/domain/services/OverlapDeduper.ts`, `src/domain/services/HallucinationFilter.ts`
 - Test: `test/unit/domain/overlap-deduper.test.ts`, `test/unit/domain/hallucination-filter.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `test/unit/domain/overlap-deduper.test.ts`:
 
@@ -1853,9 +1860,9 @@ describe("HallucinationFilter", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify they fail** — `npx vitest run test/unit/domain/overlap-deduper.test.ts test/unit/domain/hallucination-filter.test.ts` → FAIL.
+- [x] **Step 2: Run to verify they fail** — `npx vitest run test/unit/domain/overlap-deduper.test.ts test/unit/domain/hallucination-filter.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/domain/services/OverlapDeduper.ts`:
 
@@ -1959,9 +1966,9 @@ export class HallucinationFilter {
 }
 ```
 
-- [ ] **Step 4: Run to verify they pass** — `npx vitest run test/unit/domain/overlap-deduper.test.ts test/unit/domain/hallucination-filter.test.ts` → PASS.
+- [x] **Step 4: Run to verify they pass** — `npx vitest run test/unit/domain/overlap-deduper.test.ts test/unit/domain/hallucination-filter.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: overlap deduper and hallucination filter`
+- [x] **Step 5: Commit** — `feat: overlap deduper and hallucination filter`
 
 ### Task 11: WhisperServerProcess — sidecar lifecycle + inference client
 
@@ -1970,7 +1977,7 @@ export class HallucinationFilter {
 - Create: `src/infrastructure/stt/WhisperServerProcess.ts`
 - Test: `test/unit/infrastructure/whisper-server-process.test.ts`
 
-- [ ] **Step 1: Write the failing tests** (spawn is injected; inference hits a local `http.createServer` stub)
+- [x] **Step 1: Write the failing tests** (spawn is injected; inference hits a local `http.createServer` stub)
 
 `test/unit/infrastructure/whisper-server-process.test.ts`:
 
@@ -2108,9 +2115,9 @@ describe("WhisperServerProcess", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/infrastructure/whisper-server-process.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/infrastructure/whisper-server-process.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/infrastructure/stt/WhisperServerProcess.ts`:
 
@@ -2313,9 +2320,9 @@ function sleep(ms: number): Promise<void> {
 
 Note: if the installed whisper-server rejects `--no-gpu-fallback` (flag renamed across versions), drop it here — `doctor` (Task 27) detects the actual flag set. Health is checked via `GET /` which serves the example's public folder.
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/infrastructure/whisper-server-process.test.ts` → PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/infrastructure/whisper-server-process.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: whisper-server sidecar manager and verbose_json client`
+- [x] **Step 5: Commit** — `feat: whisper-server sidecar manager and verbose_json client`
 
 ### Task 12: TranscriptionPipeline — queue, dedupe, filter, persist, emit
 
@@ -2324,7 +2331,7 @@ Note: if the installed whisper-server rejects `--no-gpu-fallback` (flag renamed 
 - Create: `src/usecases/pipeline/TranscriptionPipeline.ts`
 - Test: `test/unit/usecases/transcription-pipeline.test.ts`, `test/support/{fake-transcriber,fake-repository}.ts`
 
-- [ ] **Step 1: Build test doubles**
+- [x] **Step 1: Build test doubles**
 
 `test/support/fake-transcriber.ts`:
 
@@ -2511,7 +2518,7 @@ export class FakeMeetingRepository implements MeetingRepositoryPort {
 }
 ```
 
-- [ ] **Step 2: Write the failing pipeline test**
+- [x] **Step 2: Write the failing pipeline test**
 
 `test/unit/usecases/transcription-pipeline.test.ts`:
 
@@ -2653,9 +2660,9 @@ describe("TranscriptionPipeline", () => {
 });
 ```
 
-- [ ] **Step 3: Run to verify it fails** — `npx vitest run test/unit/usecases/transcription-pipeline.test.ts` → FAIL.
+- [x] **Step 3: Run to verify it fails** — `npx vitest run test/unit/usecases/transcription-pipeline.test.ts` → FAIL.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `src/usecases/pipeline/TranscriptionPipeline.ts`:
 
@@ -2796,9 +2803,9 @@ export class TranscriptionPipeline {
 export type { SearchHit, Segment };
 ```
 
-- [ ] **Step 5: Run to verify it passes** — `npx vitest run test/unit/usecases/transcription-pipeline.test.ts` → PASS.
+- [x] **Step 5: Run to verify it passes** — `npx vitest run test/unit/usecases/transcription-pipeline.test.ts` → PASS.
 
-- [ ] **Step 6: Commit** — `feat: transcription pipeline with queue, dedupe, filter and back-pressure`
+- [x] **Step 6: Commit** — `feat: transcription pipeline with queue, dedupe, filter and back-pressure`
 
 ## Phase 3: Storage and daemon
 
@@ -2809,7 +2816,7 @@ export type { SearchHit, Segment };
 - Create: `src/infrastructure/db/{database.ts,migrations.ts,SqliteMeetingRepository.ts}`
 - Test: `test/unit/infrastructure/sqlite-meeting-repository.test.ts`, `test/support/tmp-db.ts`
 
-- [ ] **Step 1: Test support for a temp database**
+- [x] **Step 1: Test support for a temp database**
 
 `test/support/tmp-db.ts`:
 
@@ -2830,7 +2837,7 @@ export function tmpDb(): Database.Database {
 }
 ```
 
-- [ ] **Step 2: Write the failing repository test**
+- [x] **Step 2: Write the failing repository test**
 
 `test/unit/infrastructure/sqlite-meeting-repository.test.ts`:
 
@@ -2987,9 +2994,9 @@ describe("SqliteMeetingRepository", () => {
 });
 ```
 
-- [ ] **Step 3: Run to verify it fails** — `npx vitest run test/unit/infrastructure/sqlite-meeting-repository.test.ts` → FAIL.
+- [x] **Step 3: Run to verify it fails** — `npx vitest run test/unit/infrastructure/sqlite-meeting-repository.test.ts` → FAIL.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `src/infrastructure/db/database.ts`:
 
@@ -3339,9 +3346,9 @@ export class SqliteMeetingRepository implements MeetingRepositoryPort {
 }
 ```
 
-- [ ] **Step 5: Run to verify it passes** — `npx vitest run test/unit/infrastructure/sqlite-meeting-repository.test.ts` → PASS.
+- [x] **Step 5: Run to verify it passes** — `npx vitest run test/unit/infrastructure/sqlite-meeting-repository.test.ts` → PASS.
 
-- [ ] **Step 6: Commit** — `feat: sqlite schema with fts5 and meeting repository`
+- [x] **Step 6: Commit** — `feat: sqlite schema with fts5 and meeting repository`
 
 ### Task 14: MeetnoteDaemon — state machine and meeting use cases
 
@@ -3350,7 +3357,7 @@ export class SqliteMeetingRepository implements MeetingRepositoryPort {
 - Create: `src/usecases/daemon/MeetnoteDaemon.ts`, `src/usecases/meeting/{StartMeetingUseCase,StopMeetingUseCase,ToggleMeetingUseCase,GetStatusUseCase}.ts`, `src/infrastructure/notify/notifier.ts`, `src/interfaces/presenters.ts`
 - Test: `test/unit/usecases/meetnote-daemon.test.ts`, `test/support/{fake-capture,fake-summarizer}.ts`
 
-- [ ] **Step 1: Test doubles and presenters**
+- [x] **Step 1: Test doubles and presenters**
 
 `test/support/fake-capture.ts`:
 
@@ -3473,7 +3480,7 @@ export function toSummaryJson(s: Summary): SummaryJson {
 }
 ```
 
-- [ ] **Step 2: Write the failing daemon test**
+- [x] **Step 2: Write the failing daemon test**
 
 `test/unit/usecases/meetnote-daemon.test.ts`:
 
@@ -3585,9 +3592,9 @@ describe("MeetnoteDaemon", () => {
 });
 ```
 
-- [ ] **Step 3: Run to verify it fails** — `npx vitest run test/unit/usecases/meetnote-daemon.test.ts` → FAIL.
+- [x] **Step 3: Run to verify it fails** — `npx vitest run test/unit/usecases/meetnote-daemon.test.ts` → FAIL.
 
-- [ ] **Step 4: Implement notifier, use cases, then daemon**
+- [x] **Step 4: Implement notifier, use cases, then daemon**
 
 `src/infrastructure/notify/notifier.ts`:
 
@@ -3764,7 +3771,7 @@ export class GetStatusUseCase {
 }
 ```
 
-- [ ] **Step 5: Implement the daemon**
+- [x] **Step 5: Implement the daemon**
 
 `src/usecases/daemon/MeetnoteDaemon.ts`:
 
@@ -4014,9 +4021,9 @@ export class MeetnoteDaemon {
 export { Summary, toMeetingJson };
 ```
 
-- [ ] **Step 6: Run to verify it passes** — `npx vitest run test/unit/usecases/meetnote-daemon.test.ts` → PASS.
+- [x] **Step 6: Run to verify it passes** — `npx vitest run test/unit/usecases/meetnote-daemon.test.ts` → PASS.
 
-- [ ] **Step 7: Commit** — `feat: daemon state machine with capture ownership and events`
+- [x] **Step 7: Commit** — `feat: daemon state machine with capture ownership and events`
 
 ### Task 15: Unix socket API for CLI/Waybar
 
@@ -4025,7 +4032,7 @@ export { Summary, toMeetingJson };
 - Create: `src/interfaces/socket/{socketServer.ts,routes.ts}`
 - Test: `test/unit/interfaces/socket-api.test.ts`
 
-- [ ] **Step 1: Write the failing test** (Fastify `inject` — no real socket needed)
+- [x] **Step 1: Write the failing test** (Fastify `inject` — no real socket needed)
 
 `test/unit/interfaces/socket-api.test.ts`:
 
@@ -4126,9 +4133,9 @@ describe("socket API", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/interfaces/socket-api.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/interfaces/socket-api.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/interfaces/socket/routes.ts`:
 
@@ -4268,9 +4275,9 @@ export async function listenOnSocket(
 
 Note: `daemon['opts'].repository` accesses a private field — replace with a public `readonly repository` accessor on `MeetnoteDaemon` in this step (add `get repository(): MeetingRepositoryPort { return this.opts.repository }` and use `daemon.repository` in routes). This is the one intentional API leak; prefer the getter.
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/interfaces/socket-api.test.ts` → PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/interfaces/socket-api.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: unix socket api for start/stop/toggle/status/list/show/search`
+- [x] **Step 5: Commit** — `feat: unix socket api for start/stop/toggle/status/list/show/search`
 
 ### Task 16: Crash recovery and re-transcription
 
@@ -4279,7 +4286,7 @@ Note: `daemon['opts'].repository` accesses a private field — replace with a pu
 - Create: `src/usecases/recovery/{RecoverOrphanedMeetingsUseCase,RetranscribeMeetingUseCase}.ts`
 - Test: `test/unit/usecases/recovery.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `test/unit/usecases/recovery.test.ts`:
 
@@ -4347,9 +4354,9 @@ describe("crash recovery", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/usecases/recovery.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/usecases/recovery.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/usecases/recovery/RecoverOrphanedMeetingsUseCase.ts`:
 
@@ -4475,9 +4482,9 @@ export class RetranscribeMeetingUseCase {
 }
 ```
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/usecases/recovery.test.ts` → PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/usecases/recovery.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: crash recovery and wav re-transcription`
+- [x] **Step 5: Commit** — `feat: crash recovery and wav re-transcription`
 
 ## Phase 4: Summaries
 
@@ -4488,7 +4495,7 @@ export class RetranscribeMeetingUseCase {
 - Create: `src/usecases/summarize/prompts.ts`, `src/usecases/summarize/SummarizeMeetingUseCase.ts`, `src/infrastructure/llm/OllamaSummarizer.ts`
 - Test: `test/unit/usecases/summarize-meeting.test.ts`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `test/unit/usecases/summarize-meeting.test.ts`:
 
@@ -4596,9 +4603,9 @@ describe("SummarizeMeetingUseCase", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/usecases/summarize-meeting.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/usecases/summarize-meeting.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/usecases/summarize/prompts.ts`:
 
@@ -4849,9 +4856,9 @@ export class OllamaSummarizer implements SummarizerPort {
 }
 ```
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/usecases/summarize-meeting.test.ts` → PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/usecases/summarize-meeting.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: versioned map-reduce summarization with ollama streaming`
+- [x] **Step 5: Commit** — `feat: versioned map-reduce summarization with ollama streaming`
 
 ## Phase 5: CLI and desktop integration
 
@@ -4862,7 +4869,7 @@ export class OllamaSummarizer implements SummarizerPort {
 - Create: `src/interfaces/cli/{socketClient.ts,commands.ts,meetnote.ts}`
 - Test: `test/unit/interfaces/cli-commands.test.ts`
 
-- [ ] **Step 1: Write the failing tests** for pure command formatting/parsing
+- [x] **Step 1: Write the failing tests** for pure command formatting/parsing
 
 `test/unit/interfaces/cli-commands.test.ts`:
 
@@ -4944,9 +4951,9 @@ describe("CLI formatting", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/interfaces/cli-commands.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/interfaces/cli-commands.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/interfaces/cli/socketClient.ts`:
 
@@ -5353,9 +5360,9 @@ main().catch((err: Error) => {
 });
 ```
 
-- [ ] **Step 4: Run to verify it passes** — `npx vitest run test/unit/interfaces/cli-commands.test.ts` → PASS.
+- [x] **Step 4: Run to verify it passes** — `npx vitest run test/unit/interfaces/cli-commands.test.ts` → PASS.
 
-- [ ] **Step 5: Commit** — `feat: meetnote cli with waybar json output`
+- [x] **Step 5: Commit** — `feat: meetnote cli with waybar json output`
 
 ### Task 19: Hyprland keybind, Waybar module, notifications
 
@@ -5364,7 +5371,7 @@ main().catch((err: Error) => {
 - Create: `packaging/hyprland-bind.conf`, `packaging/waybar-module.json`, `packaging/waybar-style.css`
 - Test: none (config snippets; verified manually in Phase 7 exit)
 
-- [ ] **Step 1: Write the snippets**
+- [x] **Step 1: Write the snippets**
 
 `packaging/hyprland-bind.conf`:
 
@@ -5407,9 +5414,9 @@ bind = SUPER, M, exec, meetnote toggle
 }
 ```
 
-- [ ] **Step 2: Document in README** (done in Task 29): keybind, waybar module, and the note that notifications fire via `notify-send` on start, stop and summary-ready (Notifier in Task 14).
+- [x] **Step 2: Document in README** (done in Task 29): keybind, waybar module, and the note that notifications fire via `notify-send` on start, stop and summary-ready (Notifier in Task 14).
 
-- [ ] **Step 3: Commit** — `feat: hyprland keybind and waybar module snippets`
+- [x] **Step 3: Commit** — `feat: hyprland keybind and waybar module snippets`
 
 ### Task 20: Composition root — HTTP/WS server, main.ts, doctor
 
@@ -5418,7 +5425,7 @@ bind = SUPER, M, exec, meetnote toggle
 - Create: `src/interfaces/http/{server.ts,routes.ts,ws.ts,theme.ts}`, `src/usecases/doctor/doctor.ts`, `src/main.ts`
 - Test: `test/unit/interfaces/http-api.test.ts`, `test/unit/usecases/doctor.test.ts`
 
-- [ ] **Step 1: Write the failing HTTP API tests**
+- [x] **Step 1: Write the failing HTTP API tests**
 
 `test/unit/interfaces/http-api.test.ts`:
 
@@ -5544,7 +5551,7 @@ describe("HTTP API for the UI", () => {
 });
 ```
 
-- [ ] **Step 2: Write the failing doctor test**
+- [x] **Step 2: Write the failing doctor test**
 
 `test/unit/usecases/doctor.test.ts`:
 
@@ -5584,9 +5591,9 @@ describe("doctor", () => {
 });
 ```
 
-- [ ] **Step 3: Run to verify they fail** — `npx vitest run test/unit/interfaces/http-api.test.ts test/unit/usecases/doctor.test.ts` → FAIL.
+- [x] **Step 3: Run to verify they fail** — `npx vitest run test/unit/interfaces/http-api.test.ts test/unit/usecases/doctor.test.ts` → FAIL.
 
-- [ ] **Step 4: Implement theme, doctor, http server, main**
+- [x] **Step 4: Implement theme, doctor, http server, main**
 
 `src/interfaces/http/theme.ts`:
 
@@ -6311,9 +6318,9 @@ if (isDirectRun) {
 }
 ```
 
-- [ ] **Step 5: Run to verify it passes** — `npx vitest run test/unit/interfaces/http-api.test.ts test/unit/usecases/doctor.test.ts` → PASS; `npx tsc --noEmit` → clean.
+- [x] **Step 5: Run to verify it passes** — `npx vitest run test/unit/interfaces/http-api.test.ts test/unit/usecases/doctor.test.ts` → PASS; `npx tsc --noEmit` → clean.
 
-- [ ] **Step 6: Commit** — `feat: http/ws api, theme endpoint, doctor and composition root`
+- [x] **Step 6: Commit** — `feat: http/ws api, theme endpoint, doctor and composition root`
 
 ## Phase 6: UI
 
@@ -6324,7 +6331,7 @@ if (isDirectRun) {
 - Create: `ui/package.json`, `ui/vite.config.ts`, `ui/index.html`, `ui/tsconfig.json`, `ui/src/{main.tsx,App.tsx,theme.ts,index.css}`
 - Test: none (visual; verified by `npm run build:ui` + opening the app)
 
-- [ ] **Step 1: Scaffold the UI package**
+- [x] **Step 1: Scaffold the UI package**
 
 `ui/package.json`:
 
@@ -6406,7 +6413,7 @@ export default defineConfig({
 </html>
 ```
 
-- [ ] **Step 2: Theme bridge + CSS variables**
+- [x] **Step 2: Theme bridge + CSS variables**
 
 `ui/src/theme.ts`:
 
@@ -6603,7 +6610,7 @@ tr:hover td {
 }
 ```
 
-- [ ] **Step 3: App shell + entry**
+- [x] **Step 3: App shell + entry**
 
 `ui/src/main.tsx`:
 
@@ -6677,9 +6684,9 @@ export function App() {
 }
 ```
 
-- [ ] **Step 4: Verify the build** — `cd ui && npm install && npm run build` → succeeds (views not yet implemented: create placeholder `LiveView`/`MeetingsView`/`SettingsView` returning `<p>TODO</p>` until Tasks 22–24 replace them, or implement them in the same pass — recommended: do 21–24 as one commit series without pushing broken builds; each task replaces its placeholder).
+- [x] **Step 4: Verify the build** — `cd ui && npm install && npm run build` → succeeds (views not yet implemented: create placeholder `LiveView`/`MeetingsView`/`SettingsView` returning `<p>TODO</p>` until Tasks 22–24 replace them, or implement them in the same pass — recommended: do 21–24 as one commit series without pushing broken builds; each task replaces its placeholder).
 
-- [ ] **Step 5: Commit** — `feat: ui scaffold with omarchy theme bridge`
+- [x] **Step 5: Commit** — `feat: ui scaffold with omarchy theme bridge`
 
 ### Task 22: Live view + WebSocket hook + meetings list/search
 
@@ -6688,7 +6695,7 @@ export function App() {
 - Create: `ui/src/lib/{api.ts,useWebSocket.ts,format.ts}`, `ui/src/views/{LiveView,MeetingsView}.tsx`
 - Test: none (manual: record and watch segments stream)
 
-- [ ] **Step 1: API + WS + helpers**
+- [x] **Step 1: API + WS + helpers**
 
 `ui/src/lib/api.ts`:
 
@@ -6911,7 +6918,7 @@ export function shortDate(iso: string): string {
 }
 ```
 
-- [ ] **Step 2: LiveView + MeetingsView**
+- [x] **Step 2: LiveView + MeetingsView**
 
 `ui/src/views/LiveView.tsx`:
 
@@ -7099,7 +7106,7 @@ export function MeetingsView() {
 
 - [ ] **Step 3: Verify** — `cd ui && npm run build` → succeeds. Manual smoke: `npm run dev`, open two tabs, record via CLI, watch segments stream.
 
-- [ ] **Step 4: Commit** — `feat: ui live transcript with websocket and meeting search`
+- [x] **Step 4: Commit** — `feat: ui live transcript with websocket and meeting search`
 
 ### Task 23: Meeting detail — transcript, summary panel, export
 
@@ -7108,7 +7115,7 @@ export function MeetingsView() {
 - Create: `ui/src/views/MeetingDetail.tsx`
 - Test: none (manual)
 
-- [ ] **Step 1: Implement**
+- [x] **Step 1: Implement**
 
 `ui/src/views/MeetingDetail.tsx`:
 
@@ -7276,7 +7283,7 @@ export function MeetingDetail({ meetingId }: { meetingId: string }) {
 
 - [ ] **Step 2: Verify** — `cd ui && npm run build` → succeeds; manual: summarize from detail view, watch tokens stream in, export downloads a `.md`.
 
-- [ ] **Step 3: Commit** — `feat: meeting detail with streaming summary and export`
+- [x] **Step 3: Commit** — `feat: meeting detail with streaming summary and export`
 
 ### Task 24: Settings view
 
@@ -7297,7 +7304,7 @@ app.get("/api/settings", async () => ({
 
 In the real implementation: pass the loaded `MeetnoteConfig` into `registerHttpRoutes` and return `{ config }` with `dataDir`, `modelPath`, `language`, `llmModel`, `httpPort` — no secrets exist in v1.
 
-- [ ] **Step 1: Implement the read-only settings view**
+- [x] **Step 1: Implement the read-only settings view**
 
 `ui/src/views/SettingsView.tsx`:
 
@@ -7369,7 +7376,7 @@ export function SettingsView() {
 }
 ```
 
-- [ ] **Step 2: Add the `/api/settings` route** in `src/interfaces/http/routes.ts` (backend slice, small):
+- [x] **Step 2: Add the `/api/settings` route** in `src/interfaces/http/routes.ts` (backend slice, small):
 
 ```ts
 app.get("/api/settings", async () => ({
@@ -7387,7 +7394,7 @@ app.get("/api/settings", async () => ({
 
 - [ ] **Step 3: Verify** — `npm run build:ui` + `npx tsc --noEmit`; open Settings in the UI.
 
-- [ ] **Step 4: Commit** — `feat: read-only settings view backed by /api/settings`
+- [x] **Step 4: Commit** — `feat: read-only settings view backed by /api/settings`
 
 ## Phase 7: Hardening and packaging
 
@@ -7398,7 +7405,7 @@ app.get("/api/settings", async () => ({
 - Create: `test/integration/pipeline.e2e.test.ts`, `test/integration/daemon.e2e.test.ts`
 - Modify: none
 
-- [ ] **Step 1: Write the failing integration tests**
+- [x] **Step 1: Write the failing integration tests**
 
 `test/integration/pipeline.e2e.test.ts`:
 
@@ -7646,9 +7653,9 @@ describe("daemon e2e", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify** — `npx vitest run test/integration` → PASS.
+- [x] **Step 2: Run to verify** — `npx vitest run test/integration` → PASS.
 
-- [ ] **Step 3: Add an opt-in real-model test (skipped by default)**
+- [x] **Step 3: Add an opt-in real-model test (skipped by default)**
 
 `test/integration/real-pipeline.e2e.test.ts`:
 
@@ -7709,7 +7716,7 @@ describe.skipIf(!RUN)("real whisper + ollama (MEETNOTE_E2E=1)", () => {
 
 - [ ] **Step 4: Verify both modes** — `npx vitest run test/integration` (real test skipped) and, with Phase 0 complete, `MEETNOTE_E2E=1 npx vitest run test/integration/real-pipeline.e2e.test.ts`.
 
-- [ ] **Step 5: Commit** — `test: integration suite for pipeline and daemon e2e`
+- [x] **Step 5: Commit** — `test: integration suite for pipeline and daemon e2e`
 
 ### Task 26: systemd user service + example config + logging
 
@@ -7718,7 +7725,7 @@ describe.skipIf(!RUN)("real whisper + ollama (MEETNOTE_E2E=1)", () => {
 - Create: `packaging/meetnote.service`, `packaging/config.example.toml`, `src/infrastructure/audio/AudioRetention.ts`
 - Test: `test/unit/usecases/audio-retention.test.ts`
 
-- [ ] **Step 1: Write the failing retention test**
+- [x] **Step 1: Write the failing retention test**
 
 `test/unit/usecases/audio-retention.test.ts`:
 
@@ -7792,9 +7799,9 @@ describe("audio retention", () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails** — `npx vitest run test/unit/usecases/audio-retention.test.ts` → FAIL.
+- [x] **Step 2: Run to verify it fails** — `npx vitest run test/unit/usecases/audio-retention.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement retention + service + example config**
+- [x] **Step 3: Implement retention + service + example config**
 
 `src/infrastructure/audio/AudioRetention.ts`:
 
@@ -7902,7 +7909,7 @@ http_host = "127.0.0.1"
 delete_audio_after = "never"
 ```
 
-- [ ] **Step 4: Wire retention into main.ts** — in `startDaemonProcess`, after recovery:
+- [x] **Step 4: Wire retention into main.ts** — in `startDaemonProcess`, after recovery:
 
 ```ts
 import { applyAudioRetention } from "./infrastructure/audio/AudioRetention.js";
@@ -7915,9 +7922,9 @@ await applyAudioRetention(
 );
 ```
 
-- [ ] **Step 5: Run to verify it passes** — `npx vitest run test/unit/usecases/audio-retention.test.ts` → PASS.
+- [x] **Step 5: Run to verify it passes** — `npx vitest run test/unit/usecases/audio-retention.test.ts` → PASS.
 
-- [ ] **Step 6: Commit** — `feat: audio retention policy, systemd unit and example config`
+- [x] **Step 6: Commit** — `feat: audio retention policy, systemd unit and example config`
 
 ### Task 27: PKGBUILD, install script, README
 
@@ -7925,7 +7932,7 @@ await applyAudioRetention(
 
 - Create: `packaging/PKGBUILD`, `packaging/install.sh`, `README.md`
 
-- [ ] **Step 1: PKGBUILD** (AUR, `meetnote-bin`-style source build; adjust `source`/`sha256sums` when the repo is published)
+- [x] **Step 1: PKGBUILD** (AUR, `meetnote-bin`-style source build; adjust `source`/`sha256sums` when the repo is published)
 
 `packaging/PKGBUILD`:
 
@@ -7975,7 +7982,7 @@ EOF
 }
 ```
 
-- [ ] **Step 2: install.sh** (non-AUR path; idempotent, checks deps)
+- [x] **Step 2: install.sh** (non-AUR path; idempotent, checks deps)
 
 `packaging/install.sh`:
 
@@ -8029,7 +8036,7 @@ Done. Next steps:
 EOF
 ```
 
-- [ ] **Step 3: README.md** (covers install, usage, integration, consent, troubleshooting)
+- [x] **Step 3: README.md** (covers install, usage, integration, consent, troubleshooting)
 
 `README.md`:
 
@@ -8147,7 +8154,7 @@ MIT
 
 (Replace the placeholder `set-default-sphere` line with the real tip during implementation: "re-plug and the daemon re-resolves devices automatically; check `pactl list short sinks`".)
 
-- [ ] **Step 4: Commit** — `feat: pkgbuild, install script and readme`
+- [x] **Step 4: Commit** — `feat: pkgbuild, install script and readme`
 
 ### Task 28: Final hardening sweep
 
