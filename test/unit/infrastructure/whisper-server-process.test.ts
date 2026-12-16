@@ -170,6 +170,7 @@ describe("WhisperServerProcess", () => {
     expect(calls.length).toBeGreaterThan(0);
     expect(calls[0]!.join(" ")).toContain("-m /tmp/model.bin");
     expect(calls[0]!.join(" ")).toContain(`--port ${port}`);
+    expect(calls[0]).not.toContain("--no-gpu-fallback");
     await whisper.stop();
   });
 

@@ -121,7 +121,6 @@ export class WhisperServerProcess implements TranscriberPort {
       "-l",
       this.opts.language ?? "en",
       "-sns",
-      "--no-gpu-fallback",
     ];
     if (this.opts.threads) args.push("-t", String(this.opts.threads));
     this.opts.logger?.info({ args }, "spawning whisper-server");
