@@ -11,12 +11,10 @@ separately, transcribes live with whisper.cpp, summarizes with a local LLM
 
 ## Install
 
-### AUR
+### AUR package (planned)
 
-```bash
-yay -S meetnote
-systemctl --user enable --now meetnote.service
-```
+Meetnote is not published in the AUR yet. AUR installation instructions will be
+added here when the package is available. For now, install from source below.
 
 ### From source
 
