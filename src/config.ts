@@ -9,6 +9,7 @@ export interface MeetnoteConfig {
   audio: { micDevice: string; monitorDevice: string; sampleRate: number };
   whisper: { binary: string; modelPath: string; port: number; threads: number };
   llm: { host: string; model: string; autoSummarize: boolean };
+  practice: { ttsUrl: string };
   server: { socketPath: string; httpPort: number; httpHost: string };
   storage: { deleteAudioAfter: "never" | "after_transcription" | string };
 }
@@ -28,6 +29,7 @@ export function defaultConfig(): MeetnoteConfig {
       model: "llama3.1:8b",
       autoSummarize: true,
     },
+    practice: { ttsUrl: "http://127.0.0.1:5000" },
     server: {
       socketPath: "~/.local/share/meetnote/meetnote.sock",
       httpPort: 8916,

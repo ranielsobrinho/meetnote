@@ -9,6 +9,7 @@ import { readOmarchyTheme } from "./theme.js";
 import { buildMarkdownExport, buildHtmlExport } from "./export.js";
 import { DeleteMeetingUseCase } from "../../usecases/meeting/DeleteMeetingUseCase.js";
 import type { MeetingAudioStorePort } from "../../domain/ports/MeetingAudioStorePort.js";
+import type { EnglishPracticeService } from "../../usecases/practice/EnglishPracticeService.js";
 
 const ERROR_STATUS: Record<string, number> = {
   VALIDATION_ERROR: 400,
@@ -21,6 +22,7 @@ export interface HttpRouteDeps {
   daemon: MeetnoteDaemon;
   repository: MeetingRepositoryPort;
   audioStore: MeetingAudioStorePort;
+  practice?: EnglishPracticeService;
   summarizerOpts: { model: string };
   config: {
     dataDir: string;
@@ -76,6 +78,58 @@ export function registerHttpRoutes(
   });
 
   app.get("/api/theme", async () => readOmarchyTheme(app.log as never));
+
+  app.post<{ Body: { topic: string } }>(
+    "/api/practice/sessions",
+    async (req) => {
+      if (!deps.practice) {
+        throw new ApplicationError(
+          "English practice is unavailable",
+          "UNAVAILABLE",
+        );
+      }
+      if ((await daemon.getStatus()).state !== "idle") {
+        throw new ApplicationError(
+          "stop the meeting recording before starting English practice",
+          "CONFLICT",
+        );
+      }
+      return deps.practice.start(req.body?.topic ?? "");
+    },
+  );
+
+  app.post<{ Params: { id: string }; Body: Buffer }>(
+    "/api/practice/sessions/:id/turn",
+    async (req) => {
+      if (!deps.practice) {
+        throw new ApplicationError(
+          "English practice is unavailable",
+          "UNAVAILABLE",
+        );
+      }
+      if ((await daemon.getStatus()).state !== "idle") {
+        throw new ApplicationError(
+          "stop the meeting recording before using English practice",
+          "CONFLICT",
+        );
+      }
+      return deps.practice.turn(req.params.id, req.body);
+    },
+  );
+
+  app.delete<{ Params: { id: string } }>(
+    "/api/practice/sessions/:id",
+    async (req) => {
+      if (!deps.practice) {
+        throw new ApplicationError(
+          "English practice is unavailable",
+          "UNAVAILABLE",
+        );
+      }
+      deps.practice.end(req.params.id);
+      return { ok: true };
+    },
+  );
 
   app.get<{ Querystring: { limit?: string } }>("/api/meetings", async (req) => {
     const meetings = await repository.listMeetings(
@@ -133,6 +187,7 @@ export function registerHttpRoutes(
         repository,
         summarizer: daemon.summarizer,
         model: req.body?.model ?? deps.summarizerOpts.model,
+        language: config.language,
         events: daemon.events,
         logger: app.log as never,
       });

@@ -13,5 +13,5 @@ export interface TranscriptResult {
 
 export interface TranscriberPort {
   /** Transcribe one WAV-encoded audio chunk (16 kHz mono s16le). */
-  transcribe(wav: Buffer): Promise<TranscriptResult>;
+  transcribe(wav: Buffer, language?: string): Promise<TranscriptResult>;
 }

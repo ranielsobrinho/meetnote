@@ -11,6 +11,8 @@ import { MeetnoteDaemon } from "./usecases/daemon/MeetnoteDaemon.js";
 import { RecoverOrphanedMeetingsUseCase } from "./usecases/recovery/RecoverOrphanedMeetingsUseCase.js";
 import { applyAudioRetention } from "./infrastructure/audio/AudioRetention.js";
 import { LocalMeetingAudioStore } from "./infrastructure/audio/LocalMeetingAudioStore.js";
+import { PiperTtsClient } from "./infrastructure/tts/PiperTtsClient.js";
+import { EnglishPracticeService } from "./usecases/practice/EnglishPracticeService.js";
 import {
   buildSocketServer,
   listenOnSocket,
@@ -54,6 +56,12 @@ export async function startDaemonProcess(
     config.llm.host,
     logger.child({ mod: "ollama" }),
   );
+  const englishPractice = new EnglishPracticeService(
+    transcriber,
+    summarizer,
+    config.llm.model,
+    new PiperTtsClient(config.practice.ttsUrl),
+  );
 
   const daemon = new MeetnoteDaemon({
     dataDir: config.general.dataDir,
@@ -62,6 +70,7 @@ export async function startDaemonProcess(
     transcriber,
     summarizer,
     llmModel: config.llm.model,
+    summaryLanguage: config.general.language,
     autoSummarize: config.llm.autoSummarize,
     logger: logger.child({ mod: "daemon" }),
   });
@@ -82,6 +91,7 @@ export async function startDaemonProcess(
 
   const httpApp = await buildHttpServer(daemon, repository, {
     model: config.llm.model,
+    practice: englishPractice,
     audioStore,
     config: {
       dataDir: config.general.dataDir,

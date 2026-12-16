@@ -14,6 +14,7 @@ export interface SummarizeDeps {
   repository: MeetingRepositoryPort;
   summarizer: SummarizerPort;
   model: string;
+  language?: string;
   events: EventEmitter;
   logger?: pino.Logger;
 }
@@ -40,13 +41,14 @@ export class SummarizeMeetingUseCase {
       );
     const segments = await this.deps.repository.listSegments(input.meetingId);
     const model = input.model ?? this.deps.model;
+    const language = this.deps.language?.toLowerCase() === "pt" ? "pt" : "en";
 
     const durationMs = segments.length
       ? segments[segments.length - 1]!.endMs
       : 0;
     let prompt: string;
     if (durationMs <= SINGLE_PASS_MS || segments.length < 4) {
-      prompt = PROMPTS.single(formatTranscript(segments));
+      prompt = PROMPTS.single(formatTranscript(segments, language), language);
     } else {
       const blocks = splitIntoBlocks(segments);
       const blockSummaries: string[] = [];
@@ -57,13 +59,18 @@ export class SummarizeMeetingUseCase {
         );
         blockSummaries.push(
           await this.collect(
-            PROMPTS.block(i, blocks.length, formatTranscript(blocks[i]!)),
+            PROMPTS.block(
+              i,
+              blocks.length,
+              formatTranscript(blocks[i]!, language),
+              language,
+            ),
             model,
             meeting.id,
           ),
         );
       }
-      prompt = PROMPTS.merge(blockSummaries);
+      prompt = PROMPTS.merge(blockSummaries, language);
     }
 
     const content = await this.collect(prompt, model, meeting.id);

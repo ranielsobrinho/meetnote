@@ -6,6 +6,7 @@ import { MeetnoteDaemon } from "../../../src/usecases/daemon/MeetnoteDaemon.js";
 import { FakeCapture } from "../../support/fake-capture.js";
 import { FakeMeetingRepository } from "../../support/fake-repository.js";
 import { FakeTranscriber } from "../../support/fake-transcriber.js";
+import { FakeSummarizer } from "../../support/fake-summarizer.js";
 import { sinePcm } from "../../support/synth-pcm.js";
 import { ApplicationError } from "../../../src/domain/errors/ApplicationError.js";
 
@@ -31,6 +32,29 @@ function makeDaemon() {
 }
 
 describe("MeetnoteDaemon", () => {
+  it("auto-summarizes in the configured language", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "meetnote-daemon-"));
+    const summarizer = new FakeSummarizer();
+    const daemon = new MeetnoteDaemon({
+      dataDir,
+      capture: new FakeCapture(),
+      repository: new FakeMeetingRepository(),
+      transcriber: new FakeTranscriber(),
+      summarizer,
+      summaryLanguage: "pt",
+      autoSummarize: true,
+    });
+    const summaryDone = new Promise<void>((resolve) =>
+      daemon.events.once("summary_done", resolve),
+    );
+
+    await daemon.start("Portuguese summary");
+    await daemon.stop();
+    await summaryDone;
+
+    expect(summarizer.prompts[0]).toContain("## Resumo");
+  });
+
   it("starts, records, stops and completes a meeting", async () => {
     const { daemon, capture, repository } = makeDaemon();
     expect((await daemon.getStatus()).state).toBe("idle");

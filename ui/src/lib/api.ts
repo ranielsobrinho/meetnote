@@ -37,6 +37,14 @@ export interface SearchHit {
   text: string;
 }
 
+export interface PracticeReply {
+  sessionId: string;
+  learnerText: string;
+  reply: string;
+  audioBase64: string | null;
+  speechError?: string;
+}
+
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -92,4 +100,20 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: "{}",
     }).then((r) => json<{ action: string; title: string }>(r)),
+  startPractice: (topic: string) =>
+    fetch("/api/practice/sessions", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ topic }),
+    }).then((r) => json<PracticeReply>(r)),
+  practiceTurn: (sessionId: string, audio: Blob) =>
+    fetch(`/api/practice/sessions/${encodeURIComponent(sessionId)}/turn`, {
+      method: "POST",
+      headers: { "content-type": "audio/wav" },
+      body: audio,
+    }).then((r) => json<PracticeReply>(r)),
+  endPractice: (sessionId: string) =>
+    fetch(`/api/practice/sessions/${encodeURIComponent(sessionId)}`, {
+      method: "DELETE",
+    }).then((r) => json<{ ok: boolean }>(r)),
 };

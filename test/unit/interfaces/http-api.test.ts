@@ -15,7 +15,7 @@ afterEach(async () => {
   await app?.close();
 });
 
-async function makeHttp() {
+async function makeHttp(language = "en") {
   const dataDir = mkdtempSync(join(tmpdir(), "meetnote-http-"));
   const repository = new FakeMeetingRepository();
   const daemon = new MeetnoteDaemon({
@@ -31,7 +31,7 @@ async function makeHttp() {
     audioStore: { deleteMeetingAudio: async () => {} },
     config: {
       dataDir: "/test/data",
-      language: "en",
+      language,
       modelPath: "/test/model.bin",
       llmModel: "llama3.1:8b",
       httpPort: 8916,
@@ -119,7 +119,7 @@ describe("HTTP API for the UI", () => {
   });
 
   it("POST /api/meetings/:id/summarize streams nothing but saves a summary", async () => {
-    const { app, repository } = await makeHttp();
+    const { app, repository, daemon } = await makeHttp("pt");
     await repository.createMeeting({
       id: "m1",
       title: "T",
@@ -141,7 +141,10 @@ describe("HTTP API for the UI", () => {
     expect(res.statusCode).toBe(200);
     const body = JSON.parse(res.body);
     expect(body.summary.content).toContain("Summary");
-    expect(body.summary.promptVersion).toBe("v1");
+    expect(body.summary.promptVersion).toBe("v2");
+    expect((daemon.summarizer as FakeSummarizer).prompts[0]).toContain(
+      "## Resumo",
+    );
   });
 
   it("GET /api/meetings/search proxies FTS", async () => {

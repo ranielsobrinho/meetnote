@@ -58,6 +58,7 @@ export interface DaemonOptions {
   transcriber: TranscriberPort;
   summarizer?: SummarizerPort;
   llmModel?: string;
+  summaryLanguage?: string;
   autoSummarize?: boolean;
   chunkerOptions?: Omit<ChunkerOptions, "source">;
   maxQueue?: number;
@@ -218,6 +219,7 @@ export class MeetnoteDaemon {
         repository: this.opts.repository,
         summarizer: this.opts.summarizer!,
         model: this.opts.llmModel ?? "llama3.1:8b",
+        language: this.opts.summaryLanguage,
         events: this.events,
       });
       const summary = await useCase.summarize({ meetingId });

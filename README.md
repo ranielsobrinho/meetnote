@@ -33,6 +33,30 @@ curl -L -o ~/.local/share/meetnote/models/ggml-small.en.bin \
 ollama pull llama3.1:8b
 ```
 
+### Portuguese transcription and summaries
+
+The default `ggml-small.en.bin` model supports English only. To use Portuguese,
+download Whisper's multilingual small model:
+
+```bash
+curl -L -o ~/.local/share/meetnote/models/ggml-small.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+```
+
+Edit `~/.config/meetnote/config.toml` and set:
+
+```toml
+[general]
+language = "pt"
+
+[whisper]
+model_path = "~/.local/share/meetnote/models/ggml-small.bin"
+```
+
+Restart Meetnote with `systemctl --user restart meetnote.service`. Set
+`language = "en"` and point `model_path` back to `ggml-small.en.bin` to return to
+English. New or regenerated summaries use the language currently configured.
+
 GPU users: prefer the Vulkan/CUDA whisper.cpp build from the AUR
 (`whisper-cpp-vulkan`, `whisper-cpp-cuda`) — set `whisper.binary` in the config
 if the binary name differs.
@@ -52,6 +76,32 @@ meetnote doctor              # check PipeWire, whisper, Ollama
 
 Open the UI: `chromium --app=http://127.0.0.1:8916` (or add a Hyprland rule).
 Live transcript, meeting search (FTS5), streaming summaries, Markdown/HTML export.
+
+### English speaking practice
+
+Open the **Practice** tab, enter a topic, and start a temporary conversation.
+Use **Start speaking** and **Stop and send turn** for push-to-talk turns. Meetnote
+transcribes practice audio in English, asks the local Ollama model for a reply,
+and does not save practice audio or chat in meeting history. The coach may add
+one short correction when it notices a clear English mistake.
+
+Spoken replies use the local Piper HTTP service. To install Piper in an isolated
+Python environment, download its English voice, and run the service:
+
+```bash
+python3 -m venv ~/.local/share/meetnote/piper-venv
+~/.local/share/meetnote/piper-venv/bin/pip install 'piper-tts[http]'
+~/.local/share/meetnote/piper-venv/bin/python -m piper_tts.download_voices \
+  --data-dir ~/.local/share/meetnote/piper-voices en_US-lessac-medium
+~/.local/share/meetnote/piper-venv/bin/python -m piper_tts.http_server \
+  -m en_US-lessac-medium --data-dir ~/.local/share/meetnote/piper-voices \
+  --host 127.0.0.1 --port 5000
+```
+
+Keep that command running while using Practice. The default
+`practice.tts_url = "http://127.0.0.1:5000"` can be changed in
+`~/.config/meetnote/config.toml`; restart Meetnote after changing it. If Piper is
+unavailable, the coach still displays its text reply.
 
 ## Desktop integration
 
