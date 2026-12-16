@@ -28,6 +28,7 @@ async function makeHttp() {
   });
   app = await buildHttpServer(daemon, repository, {
     model: "llama3.1:8b",
+    audioStore: { deleteMeetingAudio: async () => {} },
     config: {
       dataDir: "/test/data",
       language: "en",
@@ -40,6 +41,63 @@ async function makeHttp() {
 }
 
 describe("HTTP API for the UI", () => {
+  it("DELETE /api/meetings/:id removes a completed meeting", async () => {
+    const { app, repository } = await makeHttp();
+    await repository.createMeeting({
+      id: "m1",
+      title: "T",
+      startedAt: new Date(),
+      audioDir: "/d/m1",
+    });
+    await repository.setMeetingStatus("m1", "completed", new Date());
+
+    const res = await app.inject({
+      method: "DELETE",
+      url: "/api/meetings/m1",
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body)).toEqual({ ok: true });
+    expect(await repository.getMeeting("m1")).toBeNull();
+  });
+
+  it("DELETE /api/meetings/:id rejects missing and active meetings", async () => {
+    const { app, repository } = await makeHttp();
+
+    const missing = await app.inject({
+      method: "DELETE",
+      url: "/api/meetings/missing",
+    });
+    expect(missing.statusCode).toBe(404);
+
+    await repository.createMeeting({
+      id: "active",
+      title: "Recording",
+      startedAt: new Date(),
+      audioDir: "/d/active",
+    });
+    const active = await app.inject({
+      method: "DELETE",
+      url: "/api/meetings/active",
+    });
+    expect(active.statusCode).toBe(409);
+    expect(await repository.getMeeting("active")).not.toBeNull();
+
+    await repository.createMeeting({
+      id: "processing",
+      title: "Finishing",
+      startedAt: new Date(),
+      audioDir: "/d/processing",
+    });
+    await repository.setMeetingStatus("processing", "processing");
+    const processing = await app.inject({
+      method: "DELETE",
+      url: "/api/meetings/processing",
+    });
+    expect(processing.statusCode).toBe(409);
+    expect(await repository.getMeeting("processing")).not.toBeNull();
+  });
+
   it("GET /api/status mirrors daemon state", async () => {
     const { app } = await makeHttp();
     const res = await app.inject({ method: "GET", url: "/api/status" });

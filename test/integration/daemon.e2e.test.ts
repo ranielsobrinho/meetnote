@@ -47,6 +47,7 @@ describe("daemon e2e", () => {
     socketApp = buildSocketServer(daemon, false);
     httpApp = await buildHttpServer(daemon, repository, {
       model: "llama3.1:8b",
+      audioStore: { deleteMeetingAudio: async () => {} },
       serveStatic: false,
       logger: false,
       config: {

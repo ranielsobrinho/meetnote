@@ -24,6 +24,7 @@ export interface MeetingRepositoryPort {
     endedAt?: Date,
   ): Promise<void>;
   getMeeting(id: string): Promise<Meeting | null>;
+  deleteMeeting(id: string): Promise<void>;
   listMeetings(limit?: number): Promise<Meeting[]>;
   findUnfinishedMeetings(): Promise<Meeting[]>;
   saveSegment(params: {

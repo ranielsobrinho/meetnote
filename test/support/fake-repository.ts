@@ -54,6 +54,14 @@ export class FakeMeetingRepository implements MeetingRepositoryPort {
     return this.meetings.get(id) ?? null;
   }
 
+  async deleteMeeting(id: string): Promise<void> {
+    if (!this.meetings.delete(id)) throw new Error(`no meeting ${id}`);
+    this.segments = this.segments.filter((segment) => segment.meetingId !== id);
+    this.summaries = this.summaries.filter(
+      (summary) => summary.meetingId !== id,
+    );
+  }
+
   async listMeetings(limit = 50): Promise<Meeting[]> {
     return [...this.meetings.values()]
       .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())

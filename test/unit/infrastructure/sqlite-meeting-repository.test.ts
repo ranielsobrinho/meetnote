@@ -3,6 +3,7 @@ import type Database from "better-sqlite3";
 import { SqliteMeetingRepository } from "../../../src/infrastructure/db/SqliteMeetingRepository.js";
 import { ApplicationError } from "../../../src/domain/errors/ApplicationError.js";
 import { tmpDb } from "../../support/tmp-db.js";
+import { migrate } from "../../../src/infrastructure/db/migrations.js";
 
 let db: Database.Database;
 afterEach(() => db?.close());
@@ -146,5 +147,74 @@ describe("SqliteMeetingRepository", () => {
     await expect(repo.setMeetingStatus("ghost", "completed")).rejects.toThrow(
       ApplicationError,
     );
+  });
+
+  it("deletes a meeting and cascades transcript, summaries, and FTS entries", async () => {
+    db = tmpDb();
+    const repo = new SqliteMeetingRepository(db);
+    await repo.createMeeting({
+      id: "m1",
+      title: "T",
+      startedAt: new Date(),
+      audioDir: "/d/m1",
+    });
+    await repo.setMeetingStatus("m1", "completed", new Date());
+    await repo.saveSegment({
+      meetingId: "m1",
+      speaker: "you",
+      startMs: 0,
+      endMs: 1000,
+      text: "private transcript text",
+    });
+    await repo.saveSummary({
+      id: "s1",
+      meetingId: "m1",
+      model: "test",
+      promptVersion: "v1",
+      content: "summary",
+      createdAt: new Date(),
+    });
+
+    await repo.deleteMeeting("m1");
+
+    expect(await repo.getMeeting("m1")).toBeNull();
+    expect(await repo.listSegments("m1")).toEqual([]);
+    expect(await repo.listSummaries("m1")).toEqual([]);
+    expect(await repo.searchTranscript("private")).toEqual([]);
+    await expect(repo.deleteMeeting("m1")).rejects.toThrow(ApplicationError);
+  });
+
+  it("repairs the FTS delete trigger in databases that already ran migration v2", async () => {
+    db = tmpDb();
+    const repo = new SqliteMeetingRepository(db);
+    await repo.createMeeting({
+      id: "m1",
+      title: "T",
+      startedAt: new Date(),
+      audioDir: "/d/m1",
+    });
+    await repo.setMeetingStatus("m1", "completed", new Date());
+    await repo.saveSegment({
+      meetingId: "m1",
+      speaker: "you",
+      startMs: 0,
+      endMs: 1000,
+      text: "older database transcript",
+    });
+
+    // Simulate a v2 installation that recorded the faulty FTS5 delete trigger.
+    db.exec(`
+      DROP TRIGGER segments_ad;
+      CREATE TRIGGER segments_ad AFTER DELETE ON segments BEGIN
+        INSERT INTO segments_fts(segments_fts, rowid, text, meeting_id, segment_id)
+        VALUES ('delete', old.id, old.text, old.meeting_id, old.id);
+      END;
+      DELETE FROM schema_migrations WHERE version = 3;
+    `);
+
+    migrate(db);
+    await repo.deleteMeeting("m1");
+
+    expect(await repo.searchTranscript("older")).toEqual([]);
   });
 });

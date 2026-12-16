@@ -62,6 +62,10 @@ export const api = {
         summaries: SummaryJson[];
       }>(r),
     ),
+  deleteMeeting: (id: string) =>
+    fetch(`/api/meetings/${encodeURIComponent(id)}`, { method: "DELETE" }).then(
+      (r) => json<{ ok: boolean }>(r),
+    ),
   segments: (id: string) =>
     fetch(`/api/meetings/${id}/segments`)
       .then((r) => json<{ segments: SegmentJson[] }>(r))

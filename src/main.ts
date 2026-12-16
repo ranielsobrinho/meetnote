@@ -10,6 +10,7 @@ import { OllamaSummarizer } from "./infrastructure/llm/OllamaSummarizer.js";
 import { MeetnoteDaemon } from "./usecases/daemon/MeetnoteDaemon.js";
 import { RecoverOrphanedMeetingsUseCase } from "./usecases/recovery/RecoverOrphanedMeetingsUseCase.js";
 import { applyAudioRetention } from "./infrastructure/audio/AudioRetention.js";
+import { LocalMeetingAudioStore } from "./infrastructure/audio/LocalMeetingAudioStore.js";
 import {
   buildSocketServer,
   listenOnSocket,
@@ -32,6 +33,7 @@ export async function startDaemonProcess(
   mkdirSync(config.general.dataDir, { recursive: true });
   const db = openDatabase(join(config.general.dataDir, "meetnote.db"));
   const repository = new SqliteMeetingRepository(db);
+  const audioStore = new LocalMeetingAudioStore(config.general.dataDir);
 
   const capture = new ParecCapture({
     micDevice: config.audio.micDevice,
@@ -80,6 +82,7 @@ export async function startDaemonProcess(
 
   const httpApp = await buildHttpServer(daemon, repository, {
     model: config.llm.model,
+    audioStore,
     config: {
       dataDir: config.general.dataDir,
       language: config.general.language,

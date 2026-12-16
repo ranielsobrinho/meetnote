@@ -7,6 +7,8 @@ import { RetranscribeMeetingUseCase } from "../../usecases/recovery/Retranscribe
 import { toMeetingJson, toSegmentJson, toSummaryJson } from "../presenters.js";
 import { readOmarchyTheme } from "./theme.js";
 import { buildMarkdownExport, buildHtmlExport } from "./export.js";
+import { DeleteMeetingUseCase } from "../../usecases/meeting/DeleteMeetingUseCase.js";
+import type { MeetingAudioStorePort } from "../../domain/ports/MeetingAudioStorePort.js";
 
 const ERROR_STATUS: Record<string, number> = {
   VALIDATION_ERROR: 400,
@@ -18,6 +20,7 @@ const ERROR_STATUS: Record<string, number> = {
 export interface HttpRouteDeps {
   daemon: MeetnoteDaemon;
   repository: MeetingRepositoryPort;
+  audioStore: MeetingAudioStorePort;
   summarizerOpts: { model: string };
   config: {
     dataDir: string;
@@ -79,6 +82,15 @@ export function registerHttpRoutes(
       Number(req.query.limit ?? 100),
     );
     return { meetings: meetings.map(toMeetingJson) };
+  });
+
+  app.delete<{ Params: { id: string } }>("/api/meetings/:id", async (req) => {
+    const useCase = new DeleteMeetingUseCase({
+      repository,
+      audioStore: deps.audioStore,
+    });
+    await useCase.execute(req.params.id);
+    return { ok: true };
   });
 
   app.get<{ Querystring: { q: string; limit?: string } }>(

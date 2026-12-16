@@ -7,9 +7,11 @@ import { MeetnoteDaemon } from "../../usecases/daemon/MeetnoteDaemon.js";
 import { MeetingRepositoryPort } from "../../domain/ports/MeetingRepositoryPort.js";
 import { registerHttpRoutes } from "./routes.js";
 import { registerWebSocket } from "./ws.js";
+import type { MeetingAudioStorePort } from "../../domain/ports/MeetingAudioStorePort.js";
 
 export interface HttpServerOptions {
   model: string;
+  audioStore: MeetingAudioStorePort;
   logger?: boolean;
   serveStatic?: boolean;
   config: {
@@ -31,6 +33,7 @@ export async function buildHttpServer(
   registerHttpRoutes(app, {
     daemon,
     repository,
+    audioStore: opts.audioStore,
     summarizerOpts: { model: opts.model },
     config: opts.config,
   });

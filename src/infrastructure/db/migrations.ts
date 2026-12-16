@@ -44,8 +44,28 @@ CREATE TRIGGER IF NOT EXISTS segments_ad AFTER DELETE ON segments BEGIN
 END;
 `;
 
+// Delete the matching FTS row directly. Migration v1's FTS5 special delete
+// command caused SQL logic errors when the segment row was deleted.
+const MIGRATION_V2 = `
+DROP TRIGGER IF EXISTS segments_ad;
+CREATE TRIGGER segments_ad AFTER DELETE ON segments BEGIN
+  DELETE FROM segments_fts WHERE rowid = old.id;
+END;
+`;
+
+// Version 2 may already be recorded by databases that ran the earlier FTS
+// delete trigger. Reinstall it in a new migration so those databases upgrade.
+const MIGRATION_V3 = `
+DROP TRIGGER IF EXISTS segments_ad;
+CREATE TRIGGER segments_ad AFTER DELETE ON segments BEGIN
+  DELETE FROM segments_fts WHERE rowid = old.id;
+END;
+`;
+
 const migrations: Array<{ version: number; sql: string }> = [
   { version: 1, sql: MIGRATION_V1 },
+  { version: 2, sql: MIGRATION_V2 },
+  { version: 3, sql: MIGRATION_V3 },
 ];
 
 export function migrate(db: Database.Database): void {

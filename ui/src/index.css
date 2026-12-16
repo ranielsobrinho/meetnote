@@ -110,6 +110,11 @@ button.ghost {
   cursor: pointer;
 }
 
+.error-message {
+  color: var(--red);
+  margin: 0 0 0.75rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

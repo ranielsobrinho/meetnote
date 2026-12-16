@@ -8,12 +8,36 @@ export function MeetingsView() {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const reload = () =>
     api
       .meetings()
       .then(setMeetings)
-      .catch(() => {});
+      .catch((err: unknown) =>
+        setError(
+          err instanceof Error ? err.message : "Unable to load meetings",
+        ),
+      );
+
+  const deleteMeeting = async (meeting: MeetingJson) => {
+    const confirmed = window.confirm(
+      `Permanently delete “${meeting.title}”, including its transcript, summaries, and saved audio? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setError(null);
+    setDeletingId(meeting.id);
+    try {
+      await api.deleteMeeting(meeting.id);
+      await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete meeting");
+    } finally {
+      setDeletingId(null);
+    }
+  };
   useEffect(() => {
     void reload();
   }, []);
@@ -51,6 +75,11 @@ export function MeetingsView() {
 
   return (
     <div>
+      {error && (
+        <p role="alert" className="error-message">
+          {error}
+        </p>
+      )}
       <input
         placeholder="Search transcripts…"
         value={query}
@@ -78,6 +107,7 @@ export function MeetingsView() {
               <th>When</th>
               <th>Title</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -87,6 +117,20 @@ export function MeetingsView() {
                 <td>{m.title}</td>
                 <td>
                   <span className={`badge ${m.status}`}>{m.status}</span>
+                </td>
+                <td>
+                  <button
+                    className="ghost"
+                    type="button"
+                    disabled={deletingId === m.id}
+                    aria-label={`Delete ${m.title}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      void deleteMeeting(m);
+                    }}
+                  >
+                    {deletingId === m.id ? "Deleting…" : "Delete"}
+                  </button>
                 </td>
               </tr>
             ))}

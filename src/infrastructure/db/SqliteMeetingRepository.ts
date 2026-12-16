@@ -82,6 +82,13 @@ export class SqliteMeetingRepository implements MeetingRepositoryPort {
     return row ? toMeeting(row) : null;
   }
 
+  async deleteMeeting(id: string): Promise<void> {
+    const result = this.db.prepare(`DELETE FROM meetings WHERE id = ?`).run(id);
+    if (result.changes === 0) {
+      throw new ApplicationError(`meeting ${id} not found`, "NOT_FOUND");
+    }
+  }
+
   async listMeetings(limit = DEFAULT_LIST_LIMIT): Promise<Meeting[]> {
     const rows = this.db
       .prepare(`SELECT * FROM meetings ORDER BY started_at DESC LIMIT ?`)
