@@ -66,7 +66,7 @@ export class WhisperServerProcess implements TranscriberPort {
     this.ready = null;
   }
 
-  async transcribe(wav: Buffer): Promise<TranscriptResult> {
+  async transcribe(wav: Buffer, language?: string): Promise<TranscriptResult> {
     await this.ensureReady();
     const form = new FormData();
     form.append(
@@ -76,6 +76,7 @@ export class WhisperServerProcess implements TranscriberPort {
     );
     form.append("response_format", "verbose_json");
     form.append("temperature", "0.0");
+    if (language) form.append("language", language);
     const res = await fetch(
       `http://${this.opts.host}:${this.opts.port}/inference`,
       {

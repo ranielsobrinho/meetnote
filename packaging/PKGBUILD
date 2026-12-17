@@ -18,12 +18,13 @@ build() {
   cd "$pkgname-$pkgver"
   npm ci
   npm run build
+  npm prune --omit=dev --ignore-scripts --offline
 }
 
 package() {
   cd "$pkgname-$pkgver"
   install -dm755 "$pkgdir/usr/lib/$pkgname"
-  cp -r dist ui "$pkgdir/usr/lib/$pkgname/"
+  cp -r dist ui node_modules "$pkgdir/usr/lib/$pkgname/"
 
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/meetnote" << 'EOF'
 #!/bin/sh

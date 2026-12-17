@@ -159,6 +159,58 @@ tr:hover td {
   color: var(--red);
   border-color: var(--red);
 }
+
+.practice-page > .card > p,
+.practice-muted {
+  color: var(--fg-muted);
+}
+.practice-start,
+.practice-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.practice-start input {
+  min-width: min(24rem, 100%);
+  flex: 1;
+}
+.practice-controls .practice-muted,
+.practice-start .practice-muted {
+  flex-basis: 100%;
+  margin: 0;
+}
+.practice-recording {
+  background: var(--red);
+  color: var(--bg);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.practice-warning {
+  color: var(--yellow);
+}
+.practice-message p {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.practice-message.you {
+  border-left: 3px solid var(--accent);
+}
+.practice-message.coach {
+  border-left: 3px solid var(--green);
+}
+.practice-message strong {
+  color: var(--accent);
+}
+.practice-message.coach strong {
+  color: var(--green);
+}
 .badge.processing {
   color: var(--yellow);
   border-color: var(--yellow);

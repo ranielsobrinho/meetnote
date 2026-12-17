@@ -2,7 +2,7 @@
 
 [general]
 data_dir = "~/.local/share/meetnote"
-language = "en"          # whisper language: "en", "pt", "auto", …
+language = "en"          # transcription and summary language: "en" or "pt"
 
 [audio]
 mic_device = ""          # empty = current default source (re-resolved on restart)
@@ -11,7 +11,7 @@ sample_rate = 16000
 
 [whisper]
 binary = "whisper-server"
-model_path = "~/.local/share/meetnote/models/ggml-small.en.bin"
+model_path = "~/.local/share/meetnote/models/ggml-small.en.bin" # Portuguese requires a multilingual model
 port = 8917
 threads = 4
 
@@ -19,6 +19,9 @@ threads = 4
 host = "http://127.0.0.1:11434"
 model = "llama3.1:8b"
 auto_summarize = true
+
+[practice]
+tts_url = "http://127.0.0.1:5000" # local Piper HTTP server for spoken coach replies
 
 [server]
 socket_path = "~/.local/share/meetnote/meetnote.sock"

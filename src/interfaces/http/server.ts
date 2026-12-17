@@ -8,12 +8,14 @@ import { MeetingRepositoryPort } from "../../domain/ports/MeetingRepositoryPort.
 import { registerHttpRoutes } from "./routes.js";
 import { registerWebSocket } from "./ws.js";
 import type { MeetingAudioStorePort } from "../../domain/ports/MeetingAudioStorePort.js";
+import type { EnglishPracticeService } from "../../usecases/practice/EnglishPracticeService.js";
 
 export interface HttpServerOptions {
   model: string;
   audioStore: MeetingAudioStorePort;
   logger?: boolean;
   serveStatic?: boolean;
+  practice?: EnglishPracticeService;
   config: {
     dataDir: string;
     language: string;
@@ -30,11 +32,17 @@ export async function buildHttpServer(
   opts: HttpServerOptions,
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? true, bodyLimit: 1024 * 1024 });
+  app.addContentTypeParser(
+    "audio/wav",
+    { parseAs: "buffer", bodyLimit: 16 * 1024 * 1024 },
+    (_request, body, done) => done(null, body),
+  );
   registerHttpRoutes(app, {
     daemon,
     repository,
     audioStore: opts.audioStore,
     summarizerOpts: { model: opts.model },
+    practice: opts.practice,
     config: opts.config,
   });
   await registerWebSocket(app, daemon);

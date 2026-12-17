@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { LiveView } from "./views/LiveView.js";
 import { MeetingsView } from "./views/MeetingsView.js";
 import { SettingsView } from "./views/SettingsView.js";
+import { PracticeView } from "./views/PracticeView.js";
 import { useDaemonStatus } from "./lib/useWebSocket.js";
 
-type Tab = "live" | "meetings" | "settings";
+type Tab = "live" | "meetings" | "practice" | "settings";
 
 export function App() {
   const [tab, setTab] = useState<Tab>("live");
@@ -31,6 +32,12 @@ export function App() {
           Meetings
         </button>
         <button
+          className={tab === "practice" ? "active" : ""}
+          onClick={() => setTab("practice")}
+        >
+          Practice
+        </button>
+        <button
           className={tab === "settings" ? "active" : ""}
           onClick={() => setTab("settings")}
         >
@@ -43,6 +50,7 @@ export function App() {
       <main>
         {tab === "live" && <LiveView />}
         {tab === "meetings" && <MeetingsView />}
+        {tab === "practice" && <PracticeView />}
         {tab === "settings" && <SettingsView />}
       </main>
     </>

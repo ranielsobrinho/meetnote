@@ -51,6 +51,7 @@ describe("SummarizeMeetingUseCase", () => {
     expect(deltas.length).toBeGreaterThan(0);
     expect(summarizer.prompts).toHaveLength(1);
     expect(summarizer.prompts[0]).toContain("Point number 0");
+    expect(summarizer.prompts[0]).toContain("You are a meeting assistant");
     const saved = await repo.listSummaries("m1");
     expect(saved).toHaveLength(1);
   });
@@ -70,6 +71,45 @@ describe("SummarizeMeetingUseCase", () => {
     expect(summarizer.prompts.length).toBe(6);
     expect(summarizer.prompts[5].toLowerCase()).toContain("merge");
     expect(summary.content.length).toBeGreaterThan(0);
+  });
+
+  it("uses Portuguese throughout short and long summary prompts when configured", async () => {
+    const shortRepo = await seededRepo("pt-short", 2);
+    const shortSummarizer = new FakeSummarizer();
+    const shortUseCase = new SummarizeMeetingUseCase({
+      repository: shortRepo,
+      summarizer: shortSummarizer,
+      model: "llama3.1:8b",
+      language: "pt",
+      events: new EventEmitter(),
+    });
+    await shortUseCase.summarize({ meetingId: "pt-short" });
+
+    expect(shortSummarizer.prompts[0]).toContain("## Resumo");
+    expect(shortSummarizer.prompts[0]).toContain("Transcrição:");
+    expect(shortSummarizer.prompts[0]).toContain("Você: Point number 0");
+
+    const longRepo = await seededRepo("pt-long", 30, 120_000);
+    const longSummarizer = new FakeSummarizer();
+    const longUseCase = new SummarizeMeetingUseCase({
+      repository: longRepo,
+      summarizer: longSummarizer,
+      model: "llama3.1:8b",
+      language: "pt",
+      events: new EventEmitter(),
+    });
+    await longUseCase.summarize({ meetingId: "pt-long" });
+
+    expect(longSummarizer.prompts).toHaveLength(6);
+    expect(
+      longSummarizer.prompts
+        .slice(0, 5)
+        .every((p) => p.includes("Você está resumindo")),
+    ).toBe(true);
+    expect(longSummarizer.prompts[5]).toContain("## Resumo");
+    expect(longSummarizer.prompts[5]).toContain(
+      "Combine-os em UM único relatório",
+    );
   });
 
   it("throws NOT_FOUND for a missing meeting", async () => {
