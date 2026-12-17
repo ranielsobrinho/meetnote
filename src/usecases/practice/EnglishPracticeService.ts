@@ -68,7 +68,10 @@ export class EnglishPracticeService {
     const session = this.getSession(sessionId);
     session.lastActivityAt = Date.now();
     if (audio.length < 44) {
-      throw new ApplicationError("audio recording is empty", "VALIDATION_ERROR");
+      throw new ApplicationError(
+        "audio recording is empty",
+        "VALIDATION_ERROR",
+      );
     }
 
     const result = await this.transcriber.transcribe(audio, "en");
@@ -118,8 +121,9 @@ export class EnglishPracticeService {
   ): Promise<string> {
     const conversation = session.messages
       .slice(-16)
-      .map((message) =>
-        `${message.role === "coach" ? "Coach" : "Learner"}: ${message.text}`,
+      .map(
+        (message) =>
+          `${message.role === "coach" ? "Coach" : "Learner"}: ${message.text}`,
       )
       .join("\n");
     const prompt = `You are a friendly English conversation coach helping a learner practise speaking.

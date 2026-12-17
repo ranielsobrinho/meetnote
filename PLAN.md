@@ -1,11 +1,12 @@
 # Meetnote Implementation Plan
 
-## Current completion status (2026-12-16)
+## Current completion status (2026-12-17)
 
-- Code for tasks 2–7 and 9–27 is present based on repository and commit history; unchecked manual verification steps remain pending below.
-- Task 1’s Omarchy audio spike, Task 8’s manual recording check, selected UI/manual integration checks, and Task 28’s Omarchy QA and release steps remain pending.
-- Local verification passed: `npm run format:check`, `npx tsc --noEmit`, `npm run build:ui`, and `npm test` (95 passed, 2 opt-in real-model tests skipped).
-- Release packaging still needs a real source archive and checksum before publishing the PKGBUILD.
+- Core implementation is present, including English speaking practice and Portuguese summaries.
+- Local verification passed: `npm run format:check`, `npm run typecheck`, `npm run build`, and `npm test` (97 passed; 2 opt-in real-model tests skipped).
+- Omarchy environment checks passed with `meetnote doctor`; the user service is active. Opt-in Whisper/Ollama integration tests passed (99 tests total).
+- `npm audit` reports 10 unresolved dependency advisories (4 critical, 2 high, 4 moderate). Its dry run identified routine transitive patches plus major upgrades for `@fastify/static` and Vitest; these were not applied and must be reviewed before release.
+- Still pending: interactive/manual QA with a disposable recording (including recovery, device switching, retention, desktop integration, and practice UI/audio), Arch package validation (`namcap` is not installed), and release/AUR steps. No `v0.1.0` tag exists yet, so the source archive checksum is not available.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8163,7 +8164,7 @@ MIT
 - Modify: `src/main.ts` (retention + recovery already wired), logging levels, `meetnote doctor` exit codes (done)
 - Test: run the full suite
 
-- [ ] **Step 1: Full verification pass** (mirrors CI order)
+- [x] **Step 1: Full verification pass** (mirrors CI order; standard and opt-in real-model checks passed on 2026-12-17)
 
 ```bash
 npm run format:check

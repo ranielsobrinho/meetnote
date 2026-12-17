@@ -4,7 +4,9 @@ const SAMPLE_RATE = 16_000;
 export async function toWhisperWav(recording: Blob): Promise<Blob> {
   const decoder = new AudioContext();
   try {
-    const decoded = await decoder.decodeAudioData(await recording.arrayBuffer());
+    const decoded = await decoder.decodeAudioData(
+      await recording.arrayBuffer(),
+    );
     const frames = Math.ceil(decoded.duration * SAMPLE_RATE);
     const offline = new OfflineAudioContext(1, frames, SAMPLE_RATE);
     const source = offline.createBufferSource();
@@ -38,7 +40,11 @@ function encodePcmWav(samples: Float32Array): ArrayBuffer {
   view.setUint32(40, samples.length * 2, true);
   for (let i = 0; i < samples.length; i++) {
     const sample = Math.max(-1, Math.min(1, samples[i]!));
-    view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    view.setInt16(
+      44 + i * 2,
+      sample < 0 ? sample * 0x8000 : sample * 0x7fff,
+      true,
+    );
   }
   return bytes;
 }
