@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.candidate.json",
+    "sha256": "e27b52cd00abbf943a309cff442ae0fd3f05850a7a888c8a108ec7835f294a79",
+    "bytes": 11327
+  },
+  "artifact": {
+    "path": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.html",
+    "sha256": "9b5a8433f92c435554c47c07d1597b9184cb0c51d3dcd37ec6eab83748a039d3",
+    "bytes": 849848
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.finalize.json",
+    "summaryReceipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-21T21:27:18.566Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.4.0. A previous check at 2026-12-21T21:27:18.566Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3195,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 25,
+      "routesOverSuggestedBends": 5
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "from": "browser",
+            "to": "websocket",
+            "label": "WebSocket /ws",
+            "collectionIndex": 1,
+            "artifactIndex": 2
+          },
+          "right": {
+            "from": "http",
+            "to": "summarize",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            225.99999999999994,
+            316
+          ]
+        },
+        {
+          "left": {
+            "from": "cli",
+            "to": "unix_api",
+            "label": "HTTP over Unix socket",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "from": "http",
+            "to": "summarize",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            225.99999999999997,
+            560.0000000000001
+          ]
+        },
+        {
+          "left": {
+            "from": "http",
+            "to": "daemon",
+            "label": "",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "from": "http",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "point": [
+            575,
+            274
+          ],
+          "sharedNode": "http"
+        },
+        {
+          "left": {
+            "from": "http",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "from": "daemon",
+            "to": "wav",
+            "label": "",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "point": [
+            589,
+            274
+          ]
+        },
+        {
+          "left": {
+            "from": "http",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "from": "daemon",
+            "to": "pipeline",
+            "label": "",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "point": [
+            693,
+            356
+          ]
+        },
+        {
+          "left": {
+            "from": "http",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "from": "practice",
+            "to": "whisper",
+            "label": "",
+            "collectionIndex": 20,
+            "artifactIndex": 21
+          },
+          "point": [
+            722,
+            436
+          ]
+        },
+        {
+          "left": {
+            "from": "http",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "from": "pipeline",
+            "to": "events",
+            "label": "",
+            "collectionIndex": 24,
+            "artifactIndex": 25
+          },
+          "point": [
+            741,
+            436
+          ]
+        },
+        {
+          "left": {
+            "from": "http",
+            "to": "summarize",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "from": "practice",
+            "to": "piper",
+            "label": "",
+            "collectionIndex": 22,
+            "artifactIndex": 23
+          },
+          "point": [
+            575,
+            741
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "from": "http",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 4,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "from": "http",
+            "to": "summarize",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 3,
+          "stretch": 1.088
+        },
+        {
+          "relationship": {
+            "from": "http",
+            "to": "practice",
+            "label": "",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1.079
+        },
+        {
+          "relationship": {
+            "from": "unix_api",
+            "to": "repository",
+            "label": "",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "bends": 3,
+          "stretch": 1.276
+        },
+        {
+          "relationship": {
+            "from": "practice",
+            "to": "whisper",
+            "label": "",
+            "collectionIndex": 20,
+            "artifactIndex": 21
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": true
+    },
+    "hints": [
+      "http has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of http.",
+      "browser → websocket crosses http → summarize: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "cli → unix_api crosses http → summarize: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "http → daemon and http → repository cross next to http: move node daemon or repository so the two reach http from different sides (for example one level with it, one directly above or below it).",
+      "http → repository crosses daemon → wav: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "http → repository crosses daemon → pipeline: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "http → repository crosses practice → whisper: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "http → repository crosses pipeline → events: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

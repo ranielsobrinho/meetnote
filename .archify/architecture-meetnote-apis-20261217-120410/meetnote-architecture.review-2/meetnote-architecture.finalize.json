@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-21T21:33:01.455Z",
+  "specification": {
+    "path": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.candidate.json",
+    "sha256": "bbcff614822c8c28a52964fc041a4bf5a43567994ab7a6af6a577edac039a13f",
+    "bytes": 11326
+  },
+  "artifact": {
+    "path": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.html",
+    "sha256": "9b5a8433f92c435554c47c07d1597b9184cb0c51d3dcd37ec6eab83748a039d3",
+    "bytes": 849848
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "/home/ranielsobrinho/.config/nvm/versions/node/v24.16.0/bin/node",
+        "/home/ranielsobrinho/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.candidate.json",
+        "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "b58c890d-01a1-46ec-ac8a-9f0acfd02a30",
+        "stage": "render",
+        "type": "architecture",
+        "input": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.candidate.json",
+        "output": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.html",
+        "error": "Architecture layout validation failed:\n- [clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"daemon\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.\n- [clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"practice\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.\n- [clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"events\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+        "diagnostics": [
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"daemon\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 5,
+              "from": "http",
+              "to": "summarize"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "daemon",
+              "segmentIndex": 1,
+              "from": [
+                562.5,
+                205
+              ],
+              "to": [
+                562.5,
+                662
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"practice\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 5,
+              "from": "http",
+              "to": "summarize"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "practice",
+              "segmentIndex": 1,
+              "from": [
+                562.5,
+                205
+              ],
+              "to": [
+                562.5,
+                662
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"events\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 5,
+              "from": "http",
+              "to": "summarize"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "events",
+              "segmentIndex": 1,
+              "from": [
+                562.5,
+                205
+              ],
+              "to": [
+                562.5,
+                662
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"daemon\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "from": "http",
+        "to": "summarize"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "daemon",
+        "segmentIndex": 1,
+        "from": [
+          562.5,
+          205
+        ],
+        "to": [
+          562.5,
+          662
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"practice\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "from": "http",
+        "to": "summarize"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "practice",
+        "segmentIndex": 1,
+        "from": [
+          562.5,
+          205
+        ],
+        "to": [
+          562.5,
+          662
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"events\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "from": "http",
+        "to": "summarize"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "events",
+        "segmentIndex": 1,
+        "from": [
+          562.5,
+          205
+        ],
+        "to": [
+          562.5,
+          662
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.review-2/meetnote-architecture.finalize.json",
+    "summaryReceipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.review-2/meetnote-architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-21T21:33:01.943Z",
+  "durationMs": 487,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-21T21:27:18.566Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.4.0. A previous check at 2026-12-21T21:27:18.566Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  }
+}
