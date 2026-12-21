@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.candidate.json",
+    "sha256": "bbcff614822c8c28a52964fc041a4bf5a43567994ab7a6af6a577edac039a13f",
+    "bytes": 11326
+  },
+  "artifact": {
+    "path": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.html",
+    "sha256": "9b5a8433f92c435554c47c07d1597b9184cb0c51d3dcd37ec6eab83748a039d3",
+    "bytes": 849848
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"daemon\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "from": "http",
+        "to": "summarize"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "daemon",
+        "segmentIndex": 1,
+        "from": [
+          562.5,
+          205
+        ],
+        "to": [
+          562.5,
+          662
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"practice\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "from": "http",
+        "to": "summarize"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "practice",
+        "segmentIndex": 1,
+        "from": [
+          562.5,
+          205
+        ],
+        "to": [
+          562.5,
+          662
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[5] \"http\" -> \"summarize\" crosses component \"events\" (unrelated to this relationship) on segment 1 [563, 205] -> [563, 662] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "from": "http",
+        "to": "summarize"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "events",
+        "segmentIndex": 1,
+        "from": [
+          562.5,
+          205
+        ],
+        "to": [
+          562.5,
+          662
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 3,
+    "shown": 3,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.review-2/meetnote-architecture.finalize.json",
+    "summaryReceipt": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.review-2/meetnote-architecture.finalize-summary.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-21T21:27:18.566Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.4.0. A previous check at 2026-12-21T21:27:18.566Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 487,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.candidate.json",
+    "constraint": "Preserve all semantics and user-fixed geometry. Use references/architecture-layout-repair.md to choose a local repair or connected-scene reflow; edit the existing candidate.",
+    "then": "finalize-once"
+  }
+}

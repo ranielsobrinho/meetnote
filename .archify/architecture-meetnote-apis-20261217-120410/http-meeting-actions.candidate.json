@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "HTTP · Summarize, Retranscribe, Export",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/http-meeting-actions.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Browser UI",
+      "sublabel": "Fetch client",
+      "sources": [
+        {
+          "path": "ui/src/lib/api.ts",
+          "line": 85,
+          "end_line": 96
+        }
+      ]
+    },
+    {
+      "id": "http",
+      "type": "backend",
+      "label": "HTTP routes",
+      "sublabel": "Meeting actions",
+      "sources": [
+        {
+          "path": "src/interfaces/http/routes.ts",
+          "line": 180,
+          "end_line": 247
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "backend",
+      "label": "Summary",
+      "sublabel": "LLM + store",
+      "sources": [
+        {
+          "path": "src/usecases/summarize/SummarizeMeetingUseCase.ts",
+          "line": 27,
+          "end_line": 35
+        },
+        {
+          "path": "src/usecases/summarize/SummarizeMeetingUseCase.ts",
+          "line": 35,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "retranscribe",
+      "type": "backend",
+      "label": "Re-transcribe",
+      "sublabel": "WAV → STT",
+      "sources": [
+        {
+          "path": "src/usecases/recovery/RetranscribeMeetingUseCase.ts",
+          "line": 31,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "id": "repo",
+      "type": "backend",
+      "label": "Repository",
+      "sublabel": "SQLite",
+      "sources": [
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 34,
+          "end_line": 36
+        },
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 198,
+          "end_line": 240
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "cloud",
+      "label": "Ollama",
+      "sublabel": "Local LLM",
+      "sources": [
+        {
+          "path": "src/infrastructure/llm/OllamaSummarizer.ts",
+          "line": 6,
+          "end_line": 39
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Pipeline",
+      "sublabel": "Chunk + persist",
+      "sources": [
+        {
+          "path": "src/usecases/pipeline/TranscriptionPipeline.ts",
+          "line": 37,
+          "end_line": 55
+        },
+        {
+          "path": "src/usecases/pipeline/TranscriptionPipeline.ts",
+          "line": 100,
+          "end_line": 135
+        }
+      ]
+    },
+    {
+      "id": "whisper",
+      "type": "cloud",
+      "label": "Whisper",
+      "sublabel": "Local STT",
+      "sources": [
+        {
+          "path": "src/infrastructure/stt/WhisperServerProcess.ts",
+          "line": 69,
+          "end_line": 103
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 370,
+      "label": "POST /api/meetings/:id/summarize · independent call"
+    },
+    {
+      "from": 390,
+      "to": 670,
+      "label": "POST /api/meetings/:id/retranscribe · independent call"
+    },
+    {
+      "from": 690,
+      "to": 810,
+      "label": "GET /api/meetings/:id/export · independent call"
+    }
+  ],
+  "messages": [
+    {
+      "id": "summary-request",
+      "from": "ui",
+      "to": "http",
+      "y": 160,
+      "label": "POST /:id/summarize · {model?}"
+    },
+    {
+      "id": "summary-call",
+      "from": "http",
+      "to": "summary",
+      "y": 192,
+      "label": "summarize(meetingId, model?)"
+    },
+    {
+      "id": "summary-read",
+      "from": "summary",
+      "to": "repo",
+      "y": 224,
+      "label": "load meeting + transcript"
+    },
+    {
+      "id": "summary-gen",
+      "from": "summary",
+      "to": "ollama",
+      "y": 256,
+      "label": "generate summary · single or map-reduce"
+    },
+    {
+      "id": "summary-save",
+      "from": "summary",
+      "to": "repo",
+      "y": 320,
+      "label": "save versioned summary"
+    },
+    {
+      "id": "summary-response",
+      "from": "http",
+      "to": "ui",
+      "y": 352,
+      "label": "200 · summary JSON; 404 / 503 on error",
+      "variant": "return"
+    },
+    {
+      "id": "retranscribe-request",
+      "from": "ui",
+      "to": "http",
+      "y": 400,
+      "label": "POST /:id/retranscribe · {force?}"
+    },
+    {
+      "id": "retranscribe-call",
+      "from": "http",
+      "to": "retranscribe",
+      "y": 432,
+      "label": "execute(meetingId, force?)"
+    },
+    {
+      "id": "retranscribe-read",
+      "from": "retranscribe",
+      "to": "repo",
+      "y": 464,
+      "label": "load meeting + check duplicate guard"
+    },
+    {
+      "id": "wav-input",
+      "from": "retranscribe",
+      "to": "pipeline",
+      "y": 560,
+      "label": "read WAV backup; feed PCM frames"
+    },
+    {
+      "id": "stt",
+      "from": "pipeline",
+      "to": "whisper",
+      "y": 592,
+      "label": "transcribe chunks"
+    },
+    {
+      "id": "segment-persist",
+      "from": "pipeline",
+      "to": "repo",
+      "y": 624,
+      "label": "append transcript segments"
+    },
+    {
+      "id": "retranscribe-response",
+      "from": "http",
+      "to": "ui",
+      "y": 656,
+      "label": "200 · {ok:true}; 404 / 409 on error",
+      "variant": "return"
+    },
+    {
+      "id": "export-request",
+      "from": "ui",
+      "to": "http",
+      "y": 700,
+      "label": "GET /:id/export?format=md|html"
+    },
+    {
+      "id": "export-read",
+      "from": "http",
+      "to": "repo",
+      "y": 732,
+      "label": "load meeting data; build document"
+    },
+    {
+      "id": "export-response",
+      "from": "http",
+      "to": "ui",
+      "y": 796,
+      "label": "200 · document; 400 / 404",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "orange",
+      "title": "Endpoint catalog",
+      "items": [
+        "The three sections are independent API requests.",
+        "Summary tokens are also broadcast over /ws; that event stream is diagrammed separately."
+      ]
+    }
+  ]
+}

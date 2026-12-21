@@ -1,0 +1,573 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Meetnote Runtime Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/meetnote-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "User / Browser",
+      "sublabel": "Local web UI",
+      "pos": [
+        40,
+        220
+      ],
+      "size": [
+        145,
+        62
+      ],
+      "sources": [
+        {
+          "path": "ui/src/App.tsx",
+          "line": 1,
+          "end_line": 58
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "CLI / Waybar",
+      "sublabel": "Unix-socket clients",
+      "pos": [
+        40,
+        465
+      ],
+      "size": [
+        145,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/interfaces/cli/meetnote.ts",
+          "line": 1,
+          "end_line": 35
+        },
+        {
+          "path": "packaging/waybar-module.json",
+          "line": 1,
+          "end_line": 11
+        }
+      ]
+    },
+    {
+      "id": "http",
+      "type": "backend",
+      "label": "HTTP API",
+      "sublabel": "Fastify · localhost",
+      "pos": [
+        250,
+        155
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "sources": [
+        {
+          "path": "src/interfaces/http/server.ts",
+          "line": 28,
+          "end_line": 48
+        },
+        {
+          "path": "src/interfaces/http/routes.ts",
+          "line": 52,
+          "end_line": 80
+        }
+      ]
+    },
+    {
+      "id": "websocket",
+      "type": "backend",
+      "label": "WebSocket API",
+      "sublabel": "/ws · daemon events",
+      "pos": [
+        250,
+        300
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "sources": [
+        {
+          "path": "src/interfaces/http/ws.ts",
+          "line": 12,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "unix_api",
+      "type": "backend",
+      "label": "Unix-socket API",
+      "sublabel": "Fastify · CLI control",
+      "pos": [
+        250,
+        470
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "sources": [
+        {
+          "path": "src/interfaces/socket/socketServer.ts",
+          "line": 7,
+          "end_line": 24
+        },
+        {
+          "path": "src/interfaces/socket/routes.ts",
+          "line": 35,
+          "end_line": 73
+        }
+      ]
+    },
+    {
+      "id": "daemon",
+      "type": "backend",
+      "label": "MeetnoteDaemon",
+      "sublabel": "Recording state + orchestration",
+      "pos": [
+        480,
+        300
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "src/usecases/daemon/MeetnoteDaemon.ts",
+          "line": 69,
+          "end_line": 127
+        },
+        {
+          "path": "src/usecases/daemon/MeetnoteDaemon.ts",
+          "line": 129,
+          "end_line": 169
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "backend",
+      "label": "EnglishPracticeService",
+      "sublabel": "In-memory, temporary sessions",
+      "pos": [
+        480,
+        520
+      ],
+      "size": [
+        190,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/usecases/practice/EnglishPracticeService.ts",
+          "line": 29,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "capture",
+      "type": "backend",
+      "label": "ParecCapture",
+      "sublabel": "Mic + system audio frames",
+      "pos": [
+        725,
+        95
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/audio/ParecCapture.ts",
+          "line": 43,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "wav",
+      "type": "database",
+      "label": "Meeting WAV files",
+      "sublabel": "mic.wav + sys.wav backups",
+      "pos": [
+        945,
+        95
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/audio/StreamingWavWriter.ts",
+          "line": 5,
+          "end_line": 16
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "TranscriptionPipeline",
+      "sublabel": "Chunk · transcribe · filter · persist",
+      "pos": [
+        725,
+        290
+      ],
+      "size": [
+        195,
+        82
+      ],
+      "sources": [
+        {
+          "path": "src/usecases/pipeline/TranscriptionPipeline.ts",
+          "line": 37,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "whisper",
+      "type": "cloud",
+      "label": "whisper-server",
+      "sublabel": "Local STT sidecar",
+      "pos": [
+        945,
+        285
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/stt/WhisperServerProcess.ts",
+          "line": 34,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "repository",
+      "type": "backend",
+      "label": "SqliteMeetingRepository",
+      "sublabel": "Meeting, segment, summary, FTS",
+      "pos": [
+        725,
+        460
+      ],
+      "size": [
+        195,
+        82
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 34,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "type": "messagebus",
+      "label": "Daemon event bus",
+      "sublabel": "Status · segments · summaries · degraded",
+      "pos": [
+        480,
+        435
+      ],
+      "size": [
+        190,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/usecases/daemon/MeetnoteDaemon.ts",
+          "line": 37,
+          "end_line": 52
+        },
+        {
+          "path": "src/usecases/pipeline/TranscriptionPipeline.ts",
+          "line": 83,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite database",
+      "sublabel": "WAL + FTS5",
+      "pos": [
+        945,
+        470
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/db/database.ts",
+          "line": 6,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "summarize",
+      "type": "backend",
+      "label": "SummarizeMeetingUseCase",
+      "sublabel": "Streams deltas, stores summary",
+      "pos": [
+        725,
+        635
+      ],
+      "size": [
+        195,
+        82
+      ],
+      "sources": [
+        {
+          "path": "src/usecases/summarize/SummarizeMeetingUseCase.ts",
+          "line": 27,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "cloud",
+      "label": "Ollama",
+      "sublabel": "Local LLM service",
+      "pos": [
+        945,
+        640
+      ],
+      "size": [
+        175,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/llm/OllamaSummarizer.ts",
+          "line": 6,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "piper",
+      "type": "cloud",
+      "label": "Piper TTS",
+      "sublabel": "Optional local speech service",
+      "pos": [
+        725,
+        785
+      ],
+      "size": [
+        195,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/infrastructure/tts/PiperTtsClient.ts",
+          "line": 4,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "theme",
+      "type": "database",
+      "label": "Omarchy theme files",
+      "sublabel": "Fallback palette when absent",
+      "pos": [
+        480,
+        95
+      ],
+      "size": [
+        190,
+        72
+      ],
+      "sources": [
+        {
+          "path": "src/interfaces/http/theme.ts",
+          "line": 6,
+          "end_line": 9
+        },
+        {
+          "path": "src/interfaces/http/theme.ts",
+          "line": 30,
+          "end_line": 50
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "browser",
+      "to": "http",
+      "label": "HTTP · UI requests",
+      "variant": "emphasis"
+    },
+    {
+      "from": "browser",
+      "to": "websocket",
+      "label": "WebSocket /ws",
+      "variant": "dashed"
+    },
+    {
+      "from": "cli",
+      "to": "unix_api",
+      "label": "HTTP over Unix socket",
+      "variant": "emphasis"
+    },
+    {
+      "from": "http",
+      "to": "daemon"
+    },
+    {
+      "from": "http",
+      "to": "repository"
+    },
+    {
+      "from": "http",
+      "to": "summarize"
+    },
+    {
+      "from": "http",
+      "to": "practice"
+    },
+    {
+      "from": "http",
+      "to": "theme"
+    },
+    {
+      "from": "unix_api",
+      "to": "daemon"
+    },
+    {
+      "from": "unix_api",
+      "to": "repository"
+    },
+    {
+      "from": "unix_api",
+      "to": "summarize"
+    },
+    {
+      "from": "daemon",
+      "to": "capture"
+    },
+    {
+      "from": "capture",
+      "to": "daemon"
+    },
+    {
+      "from": "daemon",
+      "to": "wav"
+    },
+    {
+      "from": "daemon",
+      "to": "pipeline"
+    },
+    {
+      "from": "pipeline",
+      "to": "whisper"
+    },
+    {
+      "from": "pipeline",
+      "to": "repository"
+    },
+    {
+      "from": "repository",
+      "to": "sqlite"
+    },
+    {
+      "from": "summarize",
+      "to": "repository"
+    },
+    {
+      "from": "summarize",
+      "to": "ollama"
+    },
+    {
+      "from": "practice",
+      "to": "whisper"
+    },
+    {
+      "from": "practice",
+      "to": "ollama"
+    },
+    {
+      "from": "practice",
+      "to": "piper"
+    },
+    {
+      "from": "daemon",
+      "to": "events",
+      "variant": "dashed"
+    },
+    {
+      "from": "pipeline",
+      "to": "events",
+      "variant": "dashed"
+    },
+    {
+      "from": "summarize",
+      "to": "events",
+      "variant": "dashed"
+    },
+    {
+      "from": "events",
+      "to": "websocket",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Local-first runtime",
+      "items": [
+        "HTTP binds to loopback; CLI and Waybar use a Unix socket.",
+        "Whisper, Ollama, Piper, audio, and database are local services or files."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Practice privacy",
+      "items": [
+        "Practice sessions live in memory and are not saved to meeting history.",
+        "Practice is rejected while the meeting daemon is recording or processing."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Runtime dependencies",
+      "items": [
+        "Arrows show calls, data flow, or service dependencies between the named components.",
+        "The daemon starts audio capture, stores WAV backups, feeds the transcription pipeline, and emits lifecycle events.",
+        "The pipeline writes transcript segments and status events; summarization reads meeting data, calls Ollama, and streams summary events.",
+        "English practice calls local Whisper, Ollama, and Piper without saving sessions to meeting history."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "HTTP · Meeting Library and Search",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/http-meeting-library.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "participants": [
+    { "id": "ui", "type": "frontend", "label": "Meetings UI", "sublabel": "List · search · detail", "sources": [{ "path": "ui/src/lib/api.ts", "line": 59, "end_line": 84 }] },
+    { "id": "http", "type": "backend", "label": "HTTP routes", "sublabel": "Meeting library", "sources": [{ "path": "src/interfaces/http/routes.ts", "line": 134, "end_line": 178 }, { "path": "src/interfaces/http/routes.ts", "line": 249, "end_line": 257 }] },
+    { "id": "delete", "type": "backend", "label": "DeleteMeetingUseCase", "sublabel": "Guard + remove audio + row", "sources": [{ "path": "src/usecases/meeting/DeleteMeetingUseCase.ts", "line": 10, "end_line": 27 }] },
+    { "id": "repo", "type": "backend", "label": "Meeting repository", "sublabel": "SQLite adapter", "sources": [{ "path": "src/infrastructure/db/SqliteMeetingRepository.ts", "line": 34, "end_line": 36 }, { "path": "src/infrastructure/db/SqliteMeetingRepository.ts", "line": 78, "end_line": 97 }, { "path": "src/infrastructure/db/SqliteMeetingRepository.ts", "line": 136, "end_line": 195 }] },
+    { "id": "audio", "type": "database", "label": "Meeting audio store", "sublabel": "Per-meeting directory", "sources": [{ "path": "src/infrastructure/audio/LocalMeetingAudioStore.ts", "line": 6, "end_line": 26 }] },
+    { "id": "db", "type": "database", "label": "SQLite + FTS5", "sublabel": "Meeting history / transcript", "sources": [{ "path": "src/infrastructure/db/database.ts", "line": 6, "end_line": 15 }, { "path": "src/infrastructure/db/migrations.ts", "line": 3, "end_line": 44 }] }
+  ],
+  "segments": [
+    { "from": 150, "to": 270, "label": "GET /api/meetings · independent call" },
+    { "from": 290, "to": 410, "label": "GET /api/meetings/search · independent call" },
+    { "from": 430, "to": 550, "label": "GET /api/meetings/:id · independent call" },
+    { "from": 570, "to": 655, "label": "GET /api/meetings/:id/segments · independent call" },
+    { "from": 690, "to": 875, "label": "DELETE /api/meetings/:id · independent call" }
+  ],
+  "messages": [
+    { "id": "list-request", "from": "ui", "to": "http", "y": 160, "label": "GET /api/meetings?limit?" },
+    { "id": "list-query", "from": "http", "to": "repo", "y": 192, "label": "listMeetings(limit ?? 100)" },
+    { "id": "list-sql", "from": "repo", "to": "db", "y": 224, "label": "SELECT meetings · newest first" },
+    { "id": "list-response", "from": "http", "to": "ui", "y": 256, "label": "200 · meetings[]", "variant": "return" },
+    { "id": "search-request", "from": "ui", "to": "http", "y": 300, "label": "GET /api/meetings/search?q&limit?" },
+    { "id": "search-query", "from": "http", "to": "repo", "y": 332, "label": "searchTranscript(q, limit ?? 50)" },
+    { "id": "search-sql", "from": "repo", "to": "db", "y": 364, "label": "FTS5 match · ranked hits" },
+    { "id": "search-response", "from": "http", "to": "ui", "y": 396, "label": "200 · hits[]", "variant": "return" },
+    { "id": "detail-request", "from": "ui", "to": "http", "y": 440, "label": "GET /api/meetings/:id" },
+    { "id": "detail-read", "from": "http", "to": "repo", "y": 472, "label": "meeting + segments + summaries" },
+    { "id": "detail-sql", "from": "repo", "to": "db", "y": 504, "label": "SELECT meeting / transcript / summaries" },
+    { "id": "detail-response", "from": "http", "to": "ui", "y": 536, "label": "200 · detail JSON; 404 if missing", "variant": "return" },
+    { "id": "segments-request", "from": "ui", "to": "http", "y": 580, "label": "GET /api/meetings/:id/segments" },
+    { "id": "segments-read", "from": "http", "to": "repo", "y": 612, "label": "listSegments(id)" },
+    { "id": "segments-response", "from": "http", "to": "ui", "y": 644, "label": "200 · segments[]", "variant": "return" },
+    { "id": "delete-request", "from": "ui", "to": "http", "y": 700, "label": "DELETE /api/meetings/:id" },
+    { "id": "delete-execute", "from": "http", "to": "delete", "y": 732, "label": "execute(id)" },
+    { "id": "delete-check", "from": "delete", "to": "repo", "y": 764, "label": "load meeting; reject missing / active" },
+    { "id": "delete-audio", "from": "delete", "to": "audio", "y": 796, "label": "remove meeting audio directory" },
+    { "id": "delete-row", "from": "delete", "to": "repo", "y": 828, "label": "delete meeting row; cascades child rows" },
+    { "id": "delete-response", "from": "http", "to": "ui", "y": 860, "label": "200 · {ok:true}; 404 / 409 on guard", "variant": "return" }
+  ],
+  "cards": [{ "dot": "cyan", "title": "Endpoint catalog", "items": ["Each route is a separate call, not a sequential workflow.", "Delete removes audio first and refuses meetings still recording or processing."] }]
+}

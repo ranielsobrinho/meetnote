@@ -5,6 +5,7 @@ import { SummarizeMeetingUseCase } from "../../usecases/summarize/SummarizeMeeti
 import { RetranscribeMeetingUseCase } from "../../usecases/recovery/RetranscribeMeetingUseCase.js";
 import { toMeetingJson, toSegmentJson, toSummaryJson } from "../presenters.js";
 import { buildMarkdownExport, buildHtmlExport } from "../http/export.js";
+import { parseLimit } from "../parseLimit.js";
 
 const ERROR_STATUS: Record<string, number> = {
   VALIDATION_ERROR: 400,
@@ -68,7 +69,7 @@ export function registerSocketRoutes(
   });
 
   app.get<{ Querystring: { limit?: string } }>("/meetings", async (req) => {
-    const limit = Number(req.query.limit ?? 50);
+    const limit = parseLimit(req.query.limit, 50);
     const meetings = await daemon.repository.listMeetings(limit);
     return { meetings: meetings.map(toMeetingJson) };
   });

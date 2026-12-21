@@ -1,11 +1,11 @@
 # Meetnote Implementation Plan
 
-## Current completion status (2026-12-17)
+## Current completion status (2026-12-18)
 
 - Core implementation is present, including English speaking practice and Portuguese summaries.
-- Local verification passed: `npm run format:check`, `npm run typecheck`, `npm run build`, and `npm test` (97 passed; 2 opt-in real-model tests skipped).
+- Prior verification (2026-12-17) passed `npm run format:check`, `npm run typecheck`, `npm run build`, and `npm test` (97 passed; 2 opt-in real-model tests skipped). After the 2026-12-18 dependency updates, `npm run typecheck` and `cd ui && npm run build` passed; the Vitest suite has not been rerun.
 - Omarchy environment checks passed with `meetnote doctor`; the user service is active. Opt-in Whisper/Ollama integration tests passed (99 tests total).
-- `npm audit` reports 10 unresolved dependency advisories (4 critical, 2 high, 4 moderate). Its dry run identified routine transitive patches plus major upgrades for `@fastify/static` and Vitest; these were not applied and must be reviewed before release.
+- Dependency security findings were resolved: root `npm audit` and `ui/npm audit` both report zero vulnerabilities after updating `@fastify/static`, Vitest, Vite, and affected transitive packages.
 - Still pending: interactive/manual QA with a disposable recording (including recovery, device switching, retention, desktop integration, and practice UI/audio), Arch package validation (`namcap` is not installed), and release/AUR steps. No `v0.1.0` tag exists yet, so the source archive checksum is not available.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

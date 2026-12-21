@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Unix Socket API · Summary, Retranscribe, Export",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/socket-actions.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "CLI client",
+      "sublabel": "Unix-socket commands",
+      "sources": [
+        {
+          "path": "src/interfaces/cli/meetnote.ts",
+          "line": 107,
+          "end_line": 149
+        },
+        {
+          "path": "src/interfaces/cli/socketClient.ts",
+          "line": 8,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Socket server",
+      "sublabel": "Fastify routes",
+      "sources": [
+        {
+          "path": "src/interfaces/socket/socketServer.ts",
+          "line": 7,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "routes",
+      "type": "backend",
+      "label": "Socket routes",
+      "sublabel": "Meeting actions",
+      "sources": [
+        {
+          "path": "src/interfaces/socket/routes.ts",
+          "line": 103,
+          "end_line": 170
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "backend",
+      "label": "Summarizer",
+      "sublabel": "LLM + persistence",
+      "sources": [
+        {
+          "path": "src/usecases/summarize/SummarizeMeetingUseCase.ts",
+          "line": 27,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "retranscribe",
+      "type": "backend",
+      "label": "Retranscriber",
+      "sublabel": "WAV to transcript",
+      "sources": [
+        {
+          "path": "src/usecases/recovery/RetranscribeMeetingUseCase.ts",
+          "line": 31,
+          "end_line": 103
+        }
+      ]
+    },
+    {
+      "id": "repo",
+      "type": "backend",
+      "label": "SQLite repo",
+      "sublabel": "SQLite adapter",
+      "sources": [
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 34,
+          "end_line": 36
+        },
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 78,
+          "end_line": 97
+        },
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 198,
+          "end_line": 240
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "cloud",
+      "label": "Ollama",
+      "sublabel": "Local LLM",
+      "sources": [
+        {
+          "path": "src/infrastructure/llm/OllamaSummarizer.ts",
+          "line": 17,
+          "end_line": 39
+        }
+      ]
+    },
+    {
+      "id": "whisper",
+      "type": "cloud",
+      "label": "Whisper",
+      "sublabel": "Local STT",
+      "sources": [
+        {
+          "path": "src/infrastructure/stt/WhisperServerProcess.ts",
+          "line": 69,
+          "end_line": 103
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 335,
+      "label": "POST /meetings/:id/summarize · independent call"
+    },
+    {
+      "from": 340,
+      "to": 525,
+      "label": "POST /meetings/:id/retranscribe · independent call"
+    },
+    {
+      "from": 530,
+      "to": 665,
+      "label": "GET /meetings/:id/export · independent call"
+    }
+  ],
+  "messages": [
+    {
+      "id": "summary-request",
+      "from": "client",
+      "to": "server",
+      "y": 160,
+      "label": "POST /meetings/:id/summarize · {model?}"
+    },
+    {
+      "id": "summary-route",
+      "from": "server",
+      "to": "routes",
+      "y": 185,
+      "label": "require configured summarizer"
+    },
+    {
+      "id": "summary-call",
+      "from": "routes",
+      "to": "summary",
+      "y": 210,
+      "label": "summarize(meetingId, model?)"
+    },
+    {
+      "id": "summary-read",
+      "from": "summary",
+      "to": "repo",
+      "y": 235,
+      "label": "read meeting transcript"
+    },
+    {
+      "id": "summary-generate",
+      "from": "summary",
+      "to": "ollama",
+      "y": 268,
+      "label": "stream summary generation"
+    },
+    {
+      "id": "summary-save",
+      "from": "summary",
+      "to": "repo",
+      "y": 296,
+      "label": "save versioned summary"
+    },
+    {
+      "id": "summary-response",
+      "from": "server",
+      "to": "client",
+      "y": 326,
+      "label": "200 · summary JSON; 404 / 503",
+      "variant": "return"
+    },
+    {
+      "id": "retranscribe-request",
+      "from": "client",
+      "to": "server",
+      "y": 355,
+      "label": "POST /meetings/:id/retranscribe · {force?}"
+    },
+    {
+      "id": "retranscribe-route",
+      "from": "server",
+      "to": "routes",
+      "y": 380,
+      "label": "route retranscribe request"
+    },
+    {
+      "id": "retranscribe-call",
+      "from": "routes",
+      "to": "retranscribe",
+      "y": 405,
+      "label": "execute(meetingId, force?)"
+    },
+    {
+      "id": "retranscribe-guard",
+      "from": "retranscribe",
+      "to": "repo",
+      "y": 430,
+      "label": "not found / completed duplicate guard"
+    },
+    {
+      "id": "retranscribe-stt",
+      "from": "retranscribe",
+      "to": "whisper",
+      "y": 460,
+      "label": "read WAVs; transcribe saved audio"
+    },
+    {
+      "id": "retranscribe-save",
+      "from": "retranscribe",
+      "to": "repo",
+      "y": 490,
+      "label": "append segments; set completed"
+    },
+    {
+      "id": "retranscribe-response",
+      "from": "server",
+      "to": "client",
+      "y": 510,
+      "label": "200 · {ok:true}; 404 / 409",
+      "variant": "return"
+    },
+    {
+      "id": "export-request",
+      "from": "client",
+      "to": "server",
+      "y": 550,
+      "label": "GET /meetings/:id/export?format=md|html"
+    },
+    {
+      "id": "export-route",
+      "from": "server",
+      "to": "routes",
+      "y": 575,
+      "label": "read meeting + transcript + summaries"
+    },
+    {
+      "id": "export-read",
+      "from": "routes",
+      "to": "repo",
+      "y": 600,
+      "label": "repository lookups"
+    },
+    {
+      "id": "export-response",
+      "from": "server",
+      "to": "client",
+      "y": 650,
+      "label": "200 · document; 400 / 404",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "orange",
+      "title": "Endpoint catalog",
+      "items": [
+        "Each section is a separate request.",
+        "Socket summary uses the socket route's default model; transcript regeneration guards completed meetings unless forced."
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { buildMarkdownExport, buildHtmlExport } from "./export.js";
 import { DeleteMeetingUseCase } from "../../usecases/meeting/DeleteMeetingUseCase.js";
 import type { MeetingAudioStorePort } from "../../domain/ports/MeetingAudioStorePort.js";
 import type { EnglishPracticeService } from "../../usecases/practice/EnglishPracticeService.js";
+import { parseLimit } from "../parseLimit.js";
 
 const ERROR_STATUS: Record<string, number> = {
   VALIDATION_ERROR: 400,
@@ -133,7 +134,7 @@ export function registerHttpRoutes(
 
   app.get<{ Querystring: { limit?: string } }>("/api/meetings", async (req) => {
     const meetings = await repository.listMeetings(
-      Number(req.query.limit ?? 100),
+      parseLimit(req.query.limit, 100),
     );
     return { meetings: meetings.map(toMeetingJson) };
   });
@@ -153,7 +154,7 @@ export function registerHttpRoutes(
       return {
         hits: await repository.searchTranscript(
           req.query.q,
-          Number(req.query.limit ?? 50),
+          parseLimit(req.query.limit, 50),
         ),
       };
     },

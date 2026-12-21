@@ -38,10 +38,7 @@ export function buildHtmlExport(
 ): string {
   const md = buildMarkdownExport(meeting, segments, summaries);
   // minimal self-contained HTML; suitable for chromium --print-to-pdf
-  const escaped = md
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
+  const escaped = escapeHtml(md)
     .replace(/^# (.*)$/gm, "<h1>$1</h1>")
     .replace(/^## (.*)$/gm, "<h2>$1</h2>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -49,9 +46,18 @@ export function buildHtmlExport(
     .replace(/^- (.*)$/gm, "<li>$1</li>")
     .replace(/(<li>.*<\/li>\n?)+/gs, (m) => `<ul>${m}</ul>`)
     .replace(/\n\n/g, "<br><br>");
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${meeting.title}</title>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(meeting.title)}</title>
 <style>body{font-family:sans-serif;max-width:720px;margin:2rem auto;color:#111}</style>
 </head><body>${escaped}</body></html>`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function fmt(ms: number): string {
