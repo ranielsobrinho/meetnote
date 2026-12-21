@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "HTTP · Control, Settings, and Theme",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/http-control-config.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "participants": [
+    { "id": "ui", "type": "frontend", "label": "Browser UI", "sublabel": "Fetch API", "sources": [{ "path": "ui/src/lib/api.ts", "line": 59, "end_line": 102 }] },
+    { "id": "http", "type": "backend", "label": "HTTP routes", "sublabel": "Fastify · /api", "sources": [{ "path": "src/interfaces/http/routes.ts", "line": 52, "end_line": 80 }] },
+    { "id": "daemon", "type": "backend", "label": "MeetnoteDaemon", "sublabel": "State + status", "sources": [{ "path": "src/usecases/daemon/MeetnoteDaemon.ts", "line": 129, "end_line": 169 }, { "path": "src/usecases/daemon/MeetnoteDaemon.ts", "line": 235, "end_line": 246 }] },
+    { "id": "theme", "type": "database", "label": "Theme reader", "sublabel": "Omarchy TOML or fallback", "sources": [{ "path": "src/interfaces/http/theme.ts", "line": 6, "end_line": 9 }, { "path": "src/interfaces/http/theme.ts", "line": 30, "end_line": 50 }] }
+  ],
+  "segments": [
+    { "from": 150, "to": 280, "label": "GET /api/status · independent call" },
+    { "from": 285, "to": 465, "label": "POST /api/toggle · independent call" },
+    { "from": 470, "to": 535, "label": "GET /api/settings · independent call" },
+    { "from": 540, "to": 660, "label": "GET /api/theme · independent call" }
+  ],
+  "messages": [
+    { "id": "status-request", "from": "ui", "to": "http", "y": 160, "label": "GET /api/status" },
+    { "id": "status-call", "from": "http", "to": "daemon", "y": 192, "label": "getStatus()" },
+    { "id": "status-result", "from": "daemon", "to": "http", "y": 224, "label": "status payload", "variant": "return" },
+    { "id": "status-response", "from": "http", "to": "ui", "y": 256, "label": "200 · status JSON", "variant": "return" },
+    { "id": "toggle-request", "from": "ui", "to": "http", "y": 300, "label": "POST /api/toggle · {title?}" },
+    { "id": "toggle-call", "from": "http", "to": "daemon", "y": 332, "label": "toggle(title?)", "note": "idle → start; recording → stop. The daemon owns the transition." },
+    { "id": "toggle-result", "from": "daemon", "to": "http", "y": 396, "label": "action + meeting", "variant": "return" },
+    { "id": "toggle-response", "from": "http", "to": "ui", "y": 428, "label": "200 · action + meeting JSON", "variant": "return" },
+    { "id": "settings-request", "from": "ui", "to": "http", "y": 485, "label": "GET /api/settings" },
+    { "id": "settings-response", "from": "http", "to": "ui", "y": 517, "label": "200 · effective config", "variant": "return" },
+    { "id": "theme-request", "from": "ui", "to": "http", "y": 550, "label": "GET /api/theme" },
+    { "id": "theme-read", "from": "http", "to": "theme", "y": 582, "label": "read palette; fallback if absent" },
+    { "id": "theme-result", "from": "theme", "to": "http", "y": 614, "label": "palette", "variant": "return" },
+    { "id": "theme-response", "from": "http", "to": "ui", "y": 646, "label": "200 · theme JSON", "variant": "return" }
+  ],
+  "cards": [{ "dot": "slate", "title": "Endpoint catalog", "items": ["Each labeled section is a separate request; the diagram does not imply a combined transaction.", "All routes use the shared JSON error handler for application errors."] }]
+}

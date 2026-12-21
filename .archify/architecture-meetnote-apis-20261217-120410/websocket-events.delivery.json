@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "88423e52-8381-43db-bab5-242390698ea5",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/websocket-events.candidate.json",
+  "output": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/websocket-events.html",
+  "specification": {
+    "sha256": "076a3c546a20ed3d28345bcc5721c9047a67ea30c1e581618770c530ce1debe5",
+    "bytes": 5686
+  },
+  "artifact": {
+    "sha256": "3cfc8dfabedbfdcbf26a575b409e27b3803a84caa7eb8515d4bdf275d467af0a",
+    "bytes": 820403
+  }
+}

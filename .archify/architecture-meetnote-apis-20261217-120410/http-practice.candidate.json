@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "HTTP · English Practice Sessions",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/http-practice.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "participants": [
+    { "id": "ui", "type": "frontend", "label": "Practice UI", "sublabel": "Topic + WAV turns", "sources": [{ "path": "ui/src/lib/api.ts", "line": 103, "end_line": 118 }] },
+    { "id": "http", "type": "backend", "label": "HTTP routes", "sublabel": "Practice endpoints", "sources": [{ "path": "src/interfaces/http/routes.ts", "line": 82, "end_line": 132 }] },
+    { "id": "daemon", "type": "backend", "label": "MeetnoteDaemon", "sublabel": "Must be idle", "sources": [{ "path": "src/interfaces/http/routes.ts", "line": 91, "end_line": 96 }, { "path": "src/interfaces/http/routes.ts", "line": 110, "end_line": 116 }] },
+    { "id": "practice", "type": "backend", "label": "Practice Service", "sublabel": "In-memory session", "sources": [{ "path": "src/usecases/practice/EnglishPracticeService.ts", "line": 29, "end_line": 38 }, { "path": "src/usecases/practice/EnglishPracticeService.ts", "line": 40, "end_line": 65 }, { "path": "src/usecases/practice/EnglishPracticeService.ts", "line": 67, "end_line": 94 }] },
+    { "id": "whisper", "type": "cloud", "label": "Whisper", "sublabel": "English transcription", "sources": [{ "path": "src/infrastructure/stt/WhisperServerProcess.ts", "line": 69, "end_line": 103 }] },
+    { "id": "ollama", "type": "cloud", "label": "Ollama", "sublabel": "Coach response", "sources": [{ "path": "src/infrastructure/llm/OllamaSummarizer.ts", "line": 17, "end_line": 39 }] },
+    { "id": "piper", "type": "cloud", "label": "Piper TTS", "sublabel": "Optional spoken reply", "sources": [{ "path": "src/infrastructure/tts/PiperTtsClient.ts", "line": 12, "end_line": 35 }, { "path": "src/usecases/practice/EnglishPracticeService.ts", "line": 158, "end_line": 179 }] }
+  ],
+  "segments": [
+    { "from": 150, "to": 330, "label": "POST /api/practice/sessions · independent call" },
+    { "from": 340, "to": 565, "label": "POST /api/practice/sessions/:id/turn · independent call" },
+    { "from": 580, "to": 670, "label": "DELETE /api/practice/sessions/:id · independent call" }
+  ],
+  "messages": [
+    { "id": "start-request", "from": "ui", "to": "http", "y": 160, "label": "POST /api/practice/sessions · {topic}" },
+    { "id": "start-guard", "from": "http", "to": "daemon", "y": 192, "label": "require daemon state = idle" },
+    { "id": "start-call", "from": "http", "to": "practice", "y": 224, "label": "start(topic)" },
+    { "id": "start-generation", "from": "practice", "to": "ollama", "y": 256, "label": "generate opening question" },
+    { "id": "start-speech", "from": "practice", "to": "piper", "y": 288, "label": "synthesize reply; tolerate failure" },
+    { "id": "start-response", "from": "http", "to": "ui", "y": 320, "label": "200 · sessionId + reply + audio?", "variant": "return" },
+    { "id": "turn-request", "from": "ui", "to": "http", "y": 352, "label": "POST /:id/turn · audio/wav" },
+    { "id": "turn-guard", "from": "http", "to": "daemon", "y": 384, "label": "require daemon state = idle" },
+    { "id": "turn-call", "from": "http", "to": "practice", "y": 416, "label": "turn(sessionId, WAV)" },
+    { "id": "turn-transcribe", "from": "practice", "to": "whisper", "y": 448, "label": "transcribe with language=en" },
+    { "id": "turn-generate", "from": "practice", "to": "ollama", "y": 480, "label": "continue coaching conversation" },
+    { "id": "turn-speech", "from": "practice", "to": "piper", "y": 512, "label": "synthesize reply; text still returned on failure" },
+    { "id": "turn-response", "from": "http", "to": "ui", "y": 544, "label": "200 · learnerText + reply + audio?", "variant": "return" },
+    { "id": "end-request", "from": "ui", "to": "http", "y": 576, "label": "DELETE /api/practice/sessions/:id" },
+    { "id": "end-call", "from": "http", "to": "practice", "y": 608, "label": "end(sessionId) · remove memory session" },
+    { "id": "end-response", "from": "http", "to": "ui", "y": 640, "label": "200 · {ok:true}", "variant": "return" }
+  ],
+  "cards": [{ "dot": "violet", "title": "Session behavior", "items": ["Practice calls conflict while recording or processing; an unavailable practice service returns 503.", "Session conversation is in memory only; Piper failure leaves the text reply available."] }]
+}
