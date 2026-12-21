@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Unix Socket API · Meeting Reads and Search",
+    "locale": "en",
+    "output": ".archify/architecture-meetnote-apis-20261217-120410/socket-library.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:ranielsobrinho/meetnote.git",
+      "link_mode": "local-only",
+      "revision": "553dc27ae4e002bc0f0e6455e72871e6976a18d9"
+    }
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "CLI / Socket client",
+      "sublabel": "meetnote list / show",
+      "sources": [
+        {
+          "path": "src/interfaces/cli/meetnote.ts",
+          "line": 74,
+          "end_line": 105
+        },
+        {
+          "path": "src/interfaces/cli/socketClient.ts",
+          "line": 8,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Unix-socket server",
+      "sublabel": "Fastify routes",
+      "sources": [
+        {
+          "path": "src/interfaces/socket/socketServer.ts",
+          "line": 7,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "routes",
+      "type": "backend",
+      "label": "Socket routes",
+      "sublabel": "/meetings · /meetings/:id · /search",
+      "sources": [
+        {
+          "path": "src/interfaces/socket/routes.ts",
+          "line": 70,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "repo",
+      "type": "backend",
+      "label": "Meeting repository",
+      "sublabel": "SQLite adapter",
+      "sources": [
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 78,
+          "end_line": 97
+        },
+        {
+          "path": "src/infrastructure/db/SqliteMeetingRepository.ts",
+          "line": 136,
+          "end_line": 195
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "SQLite + FTS5",
+      "sublabel": "Meeting and transcript data",
+      "sources": [
+        {
+          "path": "src/infrastructure/db/database.ts",
+          "line": 6,
+          "end_line": 15
+        },
+        {
+          "path": "src/infrastructure/db/migrations.ts",
+          "line": 3,
+          "end_line": 44
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 260,
+      "label": "GET /meetings · independent call"
+    },
+    {
+      "from": 270,
+      "to": 420,
+      "label": "GET /meetings/:id · independent call"
+    },
+    {
+      "from": 424,
+      "to": 560,
+      "label": "GET /search · independent call"
+    }
+  ],
+  "messages": [
+    {
+      "id": "list-request",
+      "from": "client",
+      "to": "server",
+      "y": 160,
+      "label": "GET /meetings?limit?"
+    },
+    {
+      "id": "list-route",
+      "from": "server",
+      "to": "routes",
+      "y": 190,
+      "label": "limit defaults to 50"
+    },
+    {
+      "id": "list-read",
+      "from": "routes",
+      "to": "repo",
+      "y": 220,
+      "label": "listMeetings(limit)"
+    },
+    {
+      "id": "list-response",
+      "from": "server",
+      "to": "client",
+      "y": 250,
+      "label": "200 · meetings[]",
+      "variant": "return"
+    },
+    {
+      "id": "detail-request",
+      "from": "client",
+      "to": "server",
+      "y": 280,
+      "label": "GET /meetings/:id"
+    },
+    {
+      "id": "detail-route",
+      "from": "server",
+      "to": "routes",
+      "y": 310,
+      "label": "load meeting, segments, summaries"
+    },
+    {
+      "id": "detail-read",
+      "from": "routes",
+      "to": "repo",
+      "y": 340,
+      "label": "repository lookups"
+    },
+    {
+      "id": "detail-sql",
+      "from": "repo",
+      "to": "db",
+      "y": 370,
+      "label": "SELECT meeting history"
+    },
+    {
+      "id": "detail-response",
+      "from": "server",
+      "to": "client",
+      "y": 400,
+      "label": "200 · detail JSON; 404 if missing",
+      "variant": "return"
+    },
+    {
+      "id": "search-request",
+      "from": "client",
+      "to": "server",
+      "y": 430,
+      "label": "GET /search?q=..."
+    },
+    {
+      "id": "search-route",
+      "from": "server",
+      "to": "routes",
+      "y": 460,
+      "label": "searchTranscript(q)"
+    },
+    {
+      "id": "search-sql",
+      "from": "routes",
+      "to": "repo",
+      "y": 490,
+      "label": "FTS5 query · ranked hits"
+    },
+    {
+      "id": "search-response",
+      "from": "server",
+      "to": "client",
+      "y": 520,
+      "label": "200 · hits[]",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Route availability",
+      "items": [
+        "The socket API exposes /search; the current CLI command switch does not call that route.",
+        "Each section is a separate request, not a single UI workflow."
+      ]
+    }
+  ]
+}

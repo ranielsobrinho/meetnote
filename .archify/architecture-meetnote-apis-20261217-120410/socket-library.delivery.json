@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8cf6103a-45b3-4740-b33c-a35087f15ac9",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/socket-library.candidate.json",
+  "output": "/home/ranielsobrinho/Desenvolvimento/projetos/meetnote/.archify/architecture-meetnote-apis-20261217-120410/socket-library.html",
+  "specification": {
+    "sha256": "ba690718372a3355237a0ed37731654d92c1e59aa484a659db83da4afa373b71",
+    "bytes": 4865
+  },
+  "artifact": {
+    "sha256": "5d7d320543cbd92efb56b2e55c60d55139a0d6efd3f69be0562d322d92a3703a",
+    "bytes": 816887
+  }
+}
